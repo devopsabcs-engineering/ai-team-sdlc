@@ -1,10 +1,13 @@
-# AI-Team SDLC — Agentic Software Delivery System
+---
+title: AI-Team SDLC
+description: Reusable agents and skills for governed software delivery with GitHub Copilot.
+---
 
 ![From idea to production, delivered by an agentic team](docs/demo/ai-team-idea-to-prod.png)
 
 > **▶ [View the live executive presentation](https://devopsabcs-engineering.github.io/ai-team-sdlc/demo/ai-sdlc-lifecycle.html)** — an interactive, animated walkthrough of the whole agentic lifecycle (published via GitHub Pages). Prefer a static view? See the [high-resolution poster](docs/demo/ai-sdlc-lifecycle-poster.png).
 
-> **See it ship a real app:** [Focus Garden](https://devopsabcs-engineering.github.io/ai-team-sdlc-sample-focus-garden/) was built from one brief with this plugin, from ideation to a governed production release. The [wiki](https://github.com/devopsabcs-engineering/ai-team-sdlc-sample-focus-garden/wiki) has the full evidence with screenshots, and the [bilingual labs](https://devopsabcs-engineering.github.io/ai-sdlc-labs/) teach the lifecycle step by step.
+> See it ship a real app: [Focus Garden](https://devopsabcs-engineering.github.io/ai-team-sdlc-sample-focus-garden/) was built from one brief with this plugin, from ideation to a governed production release. The [wiki](https://github.com/devopsabcs-engineering/ai-team-sdlc-sample-focus-garden/wiki) has the full evidence with screenshots, and the [bilingual labs](https://devopsabcs-engineering.github.io/ai-sdlc-labs/) teach the lifecycle step by step.
 
 A reusable, spec-agnostic **agentic SDLC**, packaged as a **GitHub Copilot plugin**: a master
 orchestrator turns any product idea or spec into shipped software by decomposing the work into
@@ -15,6 +18,39 @@ gate — with one human governance sign-off.
 It is **portable** across VS Code Copilot and the Copilot CLI. The team ships as `ait-` specialist
 agents and skills; their shared operating contract travels with them in the `ait-conventions`
 skill, so the system behaves identically in any repo that installs the plugin.
+
+Maintained for **devopsabcs-engineering**, incorporating upstream work by Calin Lupas with AI
+assistance. Original attribution is preserved in [NOTICE](NOTICE).
+
+## What's new in 1.1.4
+
+- Discover business use cases with `ait-idea` and the `/product-idea` workspace prompt
+- Apply optional architecture governance with `ait-contract-mode`
+- Keep committed work products separate from runtime state with `ait-artifact-layout`
+- Build showcase product apps with the Simulate kit and browser-validation harness
+- Dispatch delivery tasks to their owning agents with updated agent tools and routing
+
+The local source checkout contains 11 agent personas and 21 skills. The Use-case Strategist is
+a new skill-based role using the default agent, not a twelfth agent definition.
+
+## The Art of the Possible: Bring Business Ideas to Life with GitHub Copilot
+
+**What if your next executive conversation started with an interactive experience—not a slide deck?**
+Reusable GitHub Copilot skills turn business challenges into polished showcase prototypes, with
+company-aligned branding, realistic scenarios, peer review, and voice-narrated demos. Bridge the
+gap between "imagine if" and "click here," making ideas tangible while clearly distinguishing
+simulated capabilities from working functionality.
+
+**Purpose and value:** For product teams, technical practitioners, and innovation leaders, these
+skills bring the art of the possible into executive briefings, discovery workshops, and live demos.
+Let stakeholders explore how work could change—not just hear about it. Spark curiosity, uncover
+what matters, test assumptions, and build alignment before investing in production development.
+Turn "What could we do?" into "Is this worth pursuing?"
+
+**Try the [Art of the Possible Accelerator](docs/accelerator/README.md):** a public,
+step-by-step guide from two business opportunities to one reviewed executive showcase.
+Prefer a visual walkthrough? [View the Accelerator on GitHub Pages](https://devopsabcs-engineering.github.io/ai-team-sdlc/accelerator/),
+or download its [self-contained HTML guide](docs/accelerator/index.html) for offline use.
 
 ## The lifecycle
 
@@ -64,6 +100,7 @@ copilot -p "Use the ait-init skill to set up this repo"
 - **One human governance sign-off.** Product Owner, Security, and Tech Lead approve before deploy; agents never self-approve. Control without micromanaging.
 - **Portable.** Install once; it works across VS Code Copilot and the Copilot CLI, in any repo, with zero in-repo duplication.
 - **Transparent.** Every decision and file change is tracked in an auditable, append-only history.
+- **Contract mode:** deliver under your own architecture governance (opt-in).
 
 ## The AI agents at a glance
 
@@ -84,10 +121,13 @@ copilot -p "Use the ait-init skill to set up this repo"
 Two more skills underpin the team: **`ait-conventions`** (the shared contract — tracking store,
 task schema, gates, resumability, sign-off) and **`ait-quality-gates`** (the reusable gate library).
 
+The opt-in **`ait-contract-mode`** skill lets the team deliver under your own requirements and architecture governance when the host repo has a `.github/ai-sdlc.yml` with a `contract:` block (see [`docs/ai-sdlc-usage.md`](docs/ai-sdlc-usage.md#contract-mode)).
+
 ## Commands (phases → skills)
 
 | Command | Skill | Specialist agent |
 |---|---|---|
+| `/product-idea` | `ait-idea` | Default agent (web research) |
 | `/product-design` | `ait-product-design` | Product Designer |
 | `/product-prototype` | `ait-product-prototype` | Product Designer |
 | `/product-showcase` | `ait-product-showcase` | Product Designer |
@@ -99,11 +139,11 @@ task schema, gates, resumability, sign-off) and **`ait-quality-gates`** (the reu
 | `/product-deploy` | `ait-deploy` | DevOps |
 | `/product-run` | `ait-sdlc-orchestrate` | Orchestrator + Scribe |
 
-The `/product-*` commands are VS Code workspace prompt files (`plugins/ai-team-sdlc/prompts/`). The
-GitHub Copilot plugin docs do not list prompt files as a plugin component, so a marketplace install
-delivers the agents and skills but is not confirmed to deliver these commands. Where they are
-missing, invoke the matching `ait-*` skill: in the Copilot CLI use `/ait-product-design` (skills are
-slash-invocable) or `copilot -p "Use the ait-product-design skill ..."`.
+The `/product-*` commands are VS Code workspace prompt files
+(`plugins/ai-team-sdlc/prompts/`), not a documented plugin component. A marketplace install delivers
+the agents and skills but is not confirmed to deliver these commands. If they are missing, invoke
+the matching skill instead: `/ait-product-design` in the Copilot CLI, or
+`copilot -p "Use the ait-product-design skill ..."`.
 
 ## Building prototypes
 
@@ -113,6 +153,7 @@ no build step — so it opens in any browser and is easy to share.
 
 | Stage | Command · skill | Use it to |
 |---|---|---|
+| Use-case ideas | `/product-idea` · `ait-idea` | Research a company and produce one-page HTML use cases plus build-ready prototype briefs to feed the stages below. |
 | Lightweight spike | `/product-prototype` · `ait-product-prototype` | De-risk a UX flow with a quick clickable spike before writing a spec. |
 | Executive showcase | `/product-showcase` · `ait-product-showcase` | Produce a polished, presentation-ready prototype — generated from text/specs, or faithfully reproduced from an existing visual design. |
 
@@ -123,6 +164,9 @@ craft. Reach for a framework only on explicit request — the default output sta
 ### Copilot CLI
 
 ```bash
+# Find 3 high-impact business use cases for a company, with prototype briefs
+copilot -p "Use the ait-idea skill to find 3 business use cases for Contoso from https://www.contoso.com"
+
 # Quick clickable spike to de-risk a flow (static HTML + vanilla CSS/JS)
 copilot -p "Use the ait-product-prototype skill to prototype the onboarding flow in ./specs/onboarding.md"
 
@@ -162,7 +206,7 @@ copilot -p "Use the ait-sdlc-orchestrate skill. Resume run .copilot-tracking/202
 copilot -p "Use the ait-product-design skill to shape UX flows for ./specs/checkout.md"
 copilot -p "Use the ait-product-prototype skill to build and verify a clickable prototype from ./specs/checkout.md"
 copilot -p "Use the ait-tech-specs skill to turn the approved prototype into API contracts + acceptance criteria"
-copilot -p "Use the ait-implementation skill to build task T-003 from .copilot-tracking/<run>/tasks.md"
+copilot -p "Use the ait-implementation skill to build task 001-3 from specs/features/001-checkout/tasks.md"
 copilot -p "Use the ait-qa-validation skill to verify acceptance criteria for the checkout feature"
 
 # Optional: wire the plugin into a fresh repo (settings + AGENTS.md pointer + gitignored tracking)
@@ -197,12 +241,19 @@ install), or declaratively in `.github/copilot/settings.json`:
 {
   "extraKnownMarketplaces": {
     "ai-team-sdlc": {
-      "source": { "source": "github", "repo": "devopsabcs-engineering/ai-team-sdlc" }
+      "source": {
+        "source": "github",
+        "repo": "devopsabcs-engineering/ai-team-sdlc"
+      }
     }
   },
-  "enabledPlugins": { "ai-team-sdlc@ai-team-sdlc": true }
+  "enabledPlugins": {
+    "ai-team-sdlc@ai-team-sdlc": true
+  }
 }
 ```
+
+Merge these keys with existing settings rather than replacing the file.
 
 Then just describe the goal in a session — skills activate by description, no slash command needed:
 
@@ -223,23 +274,48 @@ agentic lifecycle. It is published to **GitHub Pages** and linked at the top of 
 > and publishes `docs/` on every push to `main`. If your org blocks automatic enablement, set
 > **Settings → Pages → Source: GitHub Actions** once, then re-run the workflow from the **Actions** tab.
 
+## Folder layout
+
+The team writes its work products to committed, spec-driven folders, never to `docs/`
+(documentation only) or the git-ignored `.copilot-tracking/` (agent state only):
+
+| Folder | What goes there |
+|---|---|
+| `specs/` | The PRD (`prd.md`), design, the prototype (`ui/`), one folder per feature (`features/<NNN-slug>/`: stories, spec, task plan) |
+| `architecture/adr/` | Decision records (proposed by the team, accepted by humans) |
+| `delivery/` | Results, `approvals.md` (human records only: sign-off, gate confirmations, waivers), release records |
+| `showcase/` | Showcase and idea material |
+
+An explicit output folder, the contract paths and your repo's rules come first, and existing files
+are never moved. Full rules: [`ait-artifact-layout`](plugins/ai-team-sdlc/skills/ait-artifact-layout/SKILL.md).
+
 ## Repo layout
 
 | Path | What |
 |---|---|
 | `plugins/ai-team-sdlc/plugin.json` | Plugin manifest |
-| `plugins/ai-team-sdlc/skills/` | 18 skills, incl. `ait-conventions` (the contract) and `ait-init` (setup) |
+| `plugins/ai-team-sdlc/skills/` | 21 skills, incl. `ait-conventions` (the contract) and `ait-init` (setup) |
 | `plugins/ai-team-sdlc/agents/` | 11 specialist agent personas |
 | `plugins/ai-team-sdlc/prompts/` | `/product-*` slash commands (VS Code convenience) |
 | `.github/plugin/marketplace.json` | Marketplace registration |
-| `.github/workflows/deploy-pages.yml` | Publishes the executive demo to GitHub Pages |
+| `.github/workflows/deploy-pages.yml` | Publishes the executive demo and Accelerator to GitHub Pages |
 | `AGENTS.md` | Portable onboarding / CLI entry (points at the `ait-conventions` skill) |
 | `docs/` | Design, usage, and bootstrap docs |
 | `docs/demo/ai-sdlc-lifecycle.html` | Self-contained animated executive demo |
 | `docs/demo/ai-sdlc-lifecycle-poster.png` | High-resolution poster export of the demo |
+| `docs/accelerator/` | Art of the Possible walkthrough and offline HTML guide |
+| `tests/` | Static, recipe, browser, agent-probe, and end-to-end checks |
 
 See `docs/ai-sdlc-design.md` for the full design and diagrams, and `docs/ai-sdlc-usage.md`
 for command usage.
+
+## Authors and credits
+
+- Maintained and adapted for `devopsabcs-engineering`
+- Original upstream author: Calin Lupas, Sr Cloud Solution Architect, with AI assistance
+- **Vendored skills:** `frontend-design`, `theme-factory` and `web-artifacts-builder` are vendored,
+  and `ait-prototype-testing` is adapted, from Anthropic's agent-skills under the Apache License
+  2.0; see [`plugins/ai-team-sdlc/skills/NOTICE.md`](plugins/ai-team-sdlc/skills/NOTICE.md).
 
 ## License
 

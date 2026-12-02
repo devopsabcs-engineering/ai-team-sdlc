@@ -1,4 +1,4 @@
-name: Deploy executive demo to GitHub Pages
+name: Deploy documentation and demos to GitHub Pages
 
 on:
   push:
@@ -27,7 +27,7 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Upload docs as Pages artifact
+      - name: Upload documentation, executive demo, and Accelerator
         uses: actions/upload-pages-artifact@v3
         with:
           path: docs

@@ -1,4 +1,5 @@
 ---
+# Created by Calin Lupas with AI assistance. Credits: the repository's README.md (Authors and credits) and NOTICE.
 name: ait-qa-validation
 description: 'QA validation phase for the AI-SDLC system. Use when authoring or running test plans, verifying acceptance criteria, and validating implemented behavior with unit, integration, or end-to-end tests. Do not use for product design, architecture, implementation, critic review, security scans, or deployment.'
 license: Apache-2.0
@@ -41,7 +42,9 @@ Follow the `ait-conventions` skill.
    are the existing mechanism for proving acceptance.
 6. For failures, capture reproduction steps, expected vs actual behavior, logs or key error lines, and the
    likely owner for rework.
-7. Write exactly one `inbox/<ts>-ait-qa-test-<task-id>.md` file with test plan, evidence, and gate results.
+7. Write the test plan, evidence, and gate results to `delivery/results/` (or `paths.results`; see
+   `ait-artifact-layout`), then exactly one `inbox/<ts>-ait-qa-test-<task-id>.md` file that
+   summarizes them and links that path.
 8. Return the standard Result block.
 
 ## Output
@@ -53,6 +56,14 @@ Follow the `ait-conventions` skill.
 - Decisions: <key decisions, or "none">
 - Next: <suggested next agent/phase, or "orchestrator">
 ```
+
+### Contract mode (only when .github/ai-sdlc.yml defines contract)
+Applies only when the host repository's `.github/ai-sdlc.yml` has a `contract:` block.
+When the prototype is kept as the UI spec, re-run its `data-testid` critical flows against the
+build (`ait-contract-mode` §5). Write results to `paths.results` and keep a pointer in the inbox
+file (§11). Never edit tests under `frozen` (§10). Run on its own: validate the config and check
+your task kind's external gates first (§1, §7).
+Otherwise ignore this section.
 
 ## Guardrails
 - Validate behavior, not implementation preferences.

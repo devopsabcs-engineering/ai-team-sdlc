@@ -1,4 +1,5 @@
 ---
+# Created by Calin Lupas with AI assistance. Credits: the repository's README.md (Authors and credits) and NOTICE.
 name: ait-init
 description: 'Optional one-time bootstrap for a repository/workspace adopting the ai-team-sdlc plugin. Wires the plugin in (enables it declaratively, seeds a thin AGENTS.md pointer, creates and git-ignores the runtime tracking store) WITHOUT copying agents, skills, or the contract. The team already works right after plugin install because the orchestrator auto-creates the tracking store, so this only makes adoption explicit and tidy. Do not use to run the lifecycle (that is ait-sdlc-orchestrate) or to author primitives.'
 ---
@@ -50,13 +51,16 @@ Perform each step idempotently — detect existing state and merge rather than o
 4. **Create the runtime tracking store.** Ensure `.copilot-tracking/` exists (add a `.gitkeep`) and
    add `.copilot-tracking/` to `.gitignore` if not already ignored. This directory is per-run state,
    never committed.
-5. **Report** what was wired and the exact next command to start work
+5. **Optionally scaffold the layout** (`ait-artifact-layout`). With consent, create
+   `specs/README.md` from that skill's template and an empty `architecture/adr/` (add a `.gitkeep`).
+   Never overwrite either if it exists. Print the default layout so the team knows where work goes.
+6. **Report** what was wired and the exact next command to start work
    (`/product-run` or "Use the ait-sdlc-orchestrate skill").
-6. **(Optional) Snapshot a finished run.** `.copilot-tracking/` is git-ignored, so the evidence of a
-   run is not committed. After a run reaches `DONE`, copy `state.json`, `plan.md`, `tasks.md`,
-   `changes.md`, and `decisions.md` from `.copilot-tracking/<run-id>/` to `docs/run/<run-id>/` in
-   the consumer repository and commit that folder. Skip `inbox/`. Do this only when the user asks for
-   reviewable run evidence.
+7. **Keep reviewable run evidence when requested.** Results and release records are already
+   committed under the paths resolved by `ait-artifact-layout`. Link those records for the user.
+   If the user requests a separate snapshot, confirm its destination and copy only existing files;
+   never require the legacy `tasks.md`, `changes.md`, or `decisions.md`, which new runs do not create.
+   Keep the active tracking store git-ignored.
 
 ## Templates
 

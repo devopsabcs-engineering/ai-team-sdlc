@@ -1,4 +1,5 @@
 ---
+# Created by Calin Lupas with AI assistance. Credits: the repository's README.md (Authors and credits) and NOTICE.
 name: ait-quality-gates
 description: 'Reusable quality‑gate library for the AI‑SDLC system. Use to verify that a task or change is correct before marking it done: build, lint/format, unit tests, acceptance, critic review, and security scans. Auto‑detects the project stack and runs only the gates that already exist in the repo. Use whenever a specialist finishes a task or before sign‑off/deploy.'
 license: Apache-2.0
@@ -9,7 +10,7 @@ license: Apache-2.0
 A shared, stack‑agnostic library of gates. Agent‑authored code passes the **same** gates as human
 code. Only run tooling that **already exists** in the target repo — never invent or install new
 tooling to satisfy a gate. If a required gate's tooling is absent, record it as `skipped` — a
-skipped **required** gate **blocks** the task unless a human waiver is recorded in `decisions.md`.
+skipped **required** gate **blocks** the task unless a human waiver is recorded in `delivery/approvals.md`.
 
 Follow the `ait-conventions` skill.
 
@@ -40,6 +41,15 @@ Each task declares its `requiredGates` (subset of the ids above). Record results
 `gateResults` as `not_run | passed | failed | skipped`. `design-review` and `prototype-review`
 are scheduled **only** for user‑facing UI work; for non‑UI specs they are not created (not
 `skipped`).
+
+### Contract mode (only when .github/ai-sdlc.yml defines contract)
+Applies only when the host repository's `.github/ai-sdlc.yml` has a `contract:` block.
+Contract mode adds gate `path-check` to every task (`ait-contract-mode` §10): no task-changed
+path under `frozen`, `protected` or `decisions.dir` (except a new Proposed record), plus
+`contract.path_check` if set. External gates (`external_gates`) are **preconditions** checked
+before dispatch, not post-task gates, and never appear in `requiredGates` (§7). Default runs never
+schedule `path-check` or external gates.
+Otherwise ignore this section.
 
 ## Gate order
 1. **build** → 2. **lint/format** → 3. **unit** → 4. **acceptance (qa)** → 5. **critic review** → 6. **security**
@@ -83,8 +93,10 @@ core block:
 - acceptance: passed | failed | skipped
 - critic:     passed | failed | skipped
 - security:   passed | failed | skipped
-Verdict: PASS | FAIL  (FAIL if any required gate is failed, or skipped without a waiver in decisions.md)
+Verdict: PASS | FAIL  (FAIL if any required gate is failed, or skipped without a waiver in delivery/approvals.md)
 ```
+When reviewer independence is enabled, add to the critic line:
+`(independence: met | not_met | unknown; reviewer: <model id>; lineage: <families or "incomplete">)`
 For a **plan** or **deploy** task, report its phase gate(s) instead:
 ```
 ### Gates — <task-id>

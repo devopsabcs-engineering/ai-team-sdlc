@@ -1,4 +1,5 @@
 ---
+# Adapted by Calin Lupas with AI assistance from Anthropic's webapp-testing (Apache-2.0). Credits: skills/NOTICE.md.
 name: ait-prototype-testing
 description: 'Prototype testing phase for the AI-SDLC system. Use in the plan/prototype stage to verify the design-phase prototype — static HTML, a clickable prototype, or a bundled web artifact — by driving it in a real browser via the Playwright MCP: checking flows, interaction states, console errors, responsive layout, and accessibility smoke. Do not use to validate the production product built from spec (that is ait-qa-validation).'
 license: Apache-2.0 (adapted from Anthropic webapp-testing; see LICENSE.txt)
@@ -16,6 +17,9 @@ Follow the `ait-conventions` skill.
 > **Repurposed from Anthropic's `webapp-testing` skill (Apache-2.0, see `LICENSE.txt`).**
 > That skill wrote native Python Playwright scripts; this one uses the **Playwright MCP** tools
 > already available in VS Code Copilot and the CLI, so no Python/Node test harness is vendored.
+> The one exception is `ait-product-showcase`'s optional `assets/check-prototype.py` (Python
+> Playwright), which repeats the product-app checks (contrast in both themes, overlay rules,
+> Simulate) on demand; run it when Python Playwright is available, otherwise follow its checks here.
 
 ## Prototype testing vs. ait-qa-validation (the boundary)
 | | `ait-prototype-testing` (this skill) | `ait-qa-validation` |
@@ -56,6 +60,20 @@ If you are validating shipped, spec-derived behavior against acceptance criteria
 > (`browser_navigate`, `browser_click`, …). Depending on how the MCP server is registered in your
 > host, they may be exposed namespaced (e.g. `playwright-browser_navigate`). The workflow is
 > identical — use whichever prefix your environment surfaces.
+
+**Silent automated runs.** During building and testing, launch Chromium/Edge with
+`--mute-audio` so Simulate narration does not play aloud. `--mute-audio` alone does not silence
+Web Speech on every OS (Windows speaks through the system voice): also stub `speechSynthesis`
+before the page runs, with the `SILENT_JS` init script from `ait-product-showcase`'s
+`assets/check-prototype.py` (for the Playwright MCP, through its init-script option), or run
+that harness, which does it. For Playwright MCP, merge
+`"--mute-audio"` into `browser.launchOptions.args` in its JSON configuration (loaded with
+`--config`), preserving existing options, then relaunch the test browser; an already-running
+browser will not pick up launch arguments. If the host cannot configure the launch, report
+the limitation rather than claiming the run is muted. Keep speech, transcript and tour controls
+enabled in the artifact: this is browser-level test muting, not a change to the delivered demo.
+Audible narration remains a separate, explicitly requested manual check in an unmuted browser.
+
 1. Locate the prototype. For a static file, use a `file://` URL or serve the folder; for a bundled
    artifact, open `bundle.html`; for a dynamic app, ensure its dev server is running first.
 2. Open it with the Playwright MCP: `browser_navigate`, then **wait for the page to settle**
@@ -72,7 +90,8 @@ If you are validating shipped, spec-derived behavior against acceptance criteria
 7. Record evidence (screenshots, the flows that passed/failed, console output) and map each result
    back to the UX intent so `ait-product-prototype` can close or revise the `prototype-review` gate.
 8. Contribute results to the **`prototype-review`** gate via the `ait-quality-gates` skill. Use only the
-   Playwright MCP and documented review criteria; do not invent or install test tooling.
+   Playwright MCP, the bundled harness above and documented review criteria; do not invent or
+   install other test tooling.
 9. **Handoff depends on how you were invoked:** when dispatched as a **standalone** task, write
    exactly one `inbox/<ts>-ait-product-designer-<task-id>.md` summarizing flows verified, findings,
    evidence, and gate results. When invoked as a **sub-step of `ait-product-prototype` or
