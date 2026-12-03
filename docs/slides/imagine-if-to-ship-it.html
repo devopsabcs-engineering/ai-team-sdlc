@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="GitHub Copilot + AI-SDLC, presented by Emmanuel Knafo, Sr Cloud Solution Architect at Microsoft and creator of the bilingual AI-SDLC labs. Original code and presentation by Calin Lupas.">
+<meta name="author" content="Emmanuel Knafo; original code and presentation by Calin Lupas">
+<title>From “Imagine If” to “Ship It” · GitHub Copilot + AI-SDLC</title>
+<style>
+:root{
+  --bg:#0a0d12; --bg2:#010409; --surface:#161b22; --surface2:#1c2129; --border:#30363d; --line:#21262d;
+  --text:#f0f6fc; --muted:#8b949e; --dim:#6e7681;
+  --green:#3fb950; --green2:#56d364; --purple:#a371f7; --purple2:#d2a8ff; --blue:#79c0ff; --gold:#f2cc60; --red:#ff7b72;
+  --grad:linear-gradient(95deg,#d2a8ff 0%,#79c0ff 50%,#56d364 100%);
+  --sans:"Mona Sans","Hubot Sans",-apple-system,BlinkMacSystemFont,"Segoe UI Variable Display","Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg2);color:var(--text);font-family:var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+.stage{position:fixed;top:50%;left:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s,1));overflow:hidden;
+  background:radial-gradient(1000px 600px at 50% 120%,rgba(163,113,247,.18),transparent 60%),radial-gradient(700px 420px at 95% 0%,rgba(63,185,80,.10),transparent 65%),var(--bg)}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(240,246,252,.06) 1px,transparent 1px);background-size:26px 26px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000,transparent 75%);mask-image:radial-gradient(ellipse at 50% 40%,#000,transparent 75%)}
+
+.slide{position:absolute;inset:0;padding:70px 96px 110px;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .45s ease,transform .45s ease,visibility 0s linear .45s}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .45s ease,transform .45s ease,visibility 0s}
+.slide.poster{padding:0}
+.slide.poster iframe{position:absolute;inset:0;width:1600px;height:900px;border:0;display:block;background:var(--bg);pointer-events:none}
+.notes{display:none}
+
+.kicker{display:inline-flex;align-items:center;gap:12px;font-family:var(--mono);font-size:16px;letter-spacing:.18em;text-transform:uppercase;color:var(--purple2);margin-bottom:22px}
+.kicker::before{content:"";width:30px;height:1px;background:var(--purple)}
+.kicker.live-k{color:var(--red)}
+.kicker.live-k::before{display:none}
+.kicker.live-k i{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(255,123,114,.2);animation:blink 1.4s ease-in-out infinite}
+h2{font-size:60px;line-height:1.06;letter-spacing:-.035em;font-weight:800;max-width:1380px;margin-bottom:40px}
+.g1{color:var(--gold)}
+.g2,.g3{background-image:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.g3{background-image:linear-gradient(95deg,var(--purple2),var(--blue))}
+h3{font-size:28px;font-weight:700;letter-spacing:-.02em}
+.card{background:linear-gradient(180deg,rgba(28,33,41,.9),rgba(13,17,23,.9));border:1px solid var(--border);border-radius:16px;padding:30px}
+.ico{width:34px;height:34px;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tlabel{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.btn{font:inherit;font-size:18px;font-weight:600;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 20px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn:focus-visible,.verdict:focus-visible,.check:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn.primary{background:#238636;border-color:rgba(240,246,252,.1)}
+.btn.primary:hover{background:#2ea043}
+.btn.ok{background:rgba(63,185,80,.2);border-color:var(--green)}
+.btn.ghost{background:transparent}
+.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+
+/* 2 about me */
+.about{display:grid;grid-template-columns:380px 1fr;gap:72px;align-items:center;margin-top:4px}
+.acard{position:relative;border-radius:24px;overflow:hidden;text-align:center;padding:0 26px 30px;border:1px solid var(--border);
+  background:linear-gradient(180deg,rgba(28,33,41,.95),rgba(13,17,23,.95));box-shadow:0 30px 80px -30px rgba(163,113,247,.45)}
+.acard .bd{position:absolute;inset:0 0 auto 0;height:160px;background:radial-gradient(420px 200px at 28% 0%,rgba(163,113,247,.55),transparent 70%),radial-gradient(360px 180px at 88% 0%,rgba(121,192,255,.35),transparent 70%)}
+.acard .ring{position:relative;width:224px;height:224px;margin:38px auto 0;border-radius:50%;padding:5px;background:conic-gradient(from 210deg,#d2a8ff,#79c0ff,#56d364,#d2a8ff);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.acard .initials{width:100%;height:100%;border-radius:50%;background:var(--bg);border:4px solid var(--bg);display:grid;place-items:center;font-size:84px;font-weight:800;color:var(--blue)}
+.acard .nm{position:relative;font-size:34px;font-weight:800;letter-spacing:-.02em;margin-top:18px}
+.acard .rl{font-size:20px;font-weight:700;color:var(--purple2);margin-top:4px}
+.acard .rl2{font-size:16px;color:var(--muted);margin-top:4px}
+.acard .lnk{display:inline-flex;align-items:center;gap:10px;margin-top:20px;padding:10px 20px;border-radius:999px;background:#0a66c2;color:#fff;font-weight:700;font-size:17px;text-decoration:none;box-shadow:0 10px 24px -6px rgba(10,102,194,.6)}
+.acard .lnk:hover{background:#0b74dc}
+.acard .lnk:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.acard .lnk svg{width:18px;height:18px}
+.ab-hi{font-size:66px;line-height:1.05;letter-spacing:-.035em;font-weight:800;margin:0;max-width:none}
+.ab-hi .wave{display:inline-block;transform-origin:70% 80%}
+.slide.active .ab-hi .wave{animation:wave 1.8s ease-in-out .5s 2}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(14deg)}20%,40%{transform:rotate(-8deg)}50%{transform:rotate(10deg)}}
+.ab-tag{font-size:25px;font-weight:700;line-height:1.35;margin-top:14px;max-width:920px}
+.ab-tag span{color:var(--purple2)}
+.ab-bio p{font-size:21px;line-height:1.5;color:var(--muted);margin-top:14px;max-width:900px}
+.ab-bio b{color:var(--text);font-weight:700}
+.ab-bio a,.labs a{color:var(--blue);text-underline-offset:4px}
+.tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.tags span{font-size:16px;font-weight:600;padding:7px 16px;border-radius:999px;border:1px solid var(--border);background:rgba(22,27,34,.75)}
+.slide.active .tags span{animation:rise .5s ease both}
+.slide.active .tags span:nth-child(2){animation-delay:.08s}.slide.active .tags span:nth-child(3){animation-delay:.16s}
+.slide.active .tags span:nth-child(4){animation-delay:.24s}.slide.active .tags span:nth-child(5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+
+/* 3 why */
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.why .card{display:flex;flex-direction:column;gap:16px;min-height:250px}
+.why p{font-size:21px;line-height:1.45;color:var(--muted)}
+.quote{margin-top:48px;font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1.3}
+.quote em{font-style:normal;background-image:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.quote em.y{background-image:none;-webkit-text-fill-color:currentColor;color:var(--gold)}
+.quote em.gr{background-image:none;-webkit-text-fill-color:currentColor;color:var(--green2)}
+.quote.center{text-align:center;margin-top:56px;font-size:34px}
+
+/* 3 what */
+.what{display:grid;grid-template-columns:1fr 110px 1fr;align-items:stretch}
+.what .card{display:flex;flex-direction:column;gap:16px;min-height:330px}
+.what h3{font-size:38px}
+.what p{font-size:21px;line-height:1.5;color:var(--muted)}
+.what p b{color:var(--text);font-weight:600}
+.badge{align-self:flex-start;font-family:var(--mono);font-size:14px;letter-spacing:.06em;padding:7px 12px;border-radius:999px}
+.badge.a{color:var(--gold);border:1px solid rgba(242,204,96,.45);background:rgba(242,204,96,.07)}
+.badge.b{color:var(--green2);border:1px solid rgba(63,185,80,.5);background:rgba(63,185,80,.07)}
+.card.a{border-color:rgba(163,113,247,.4)}
+.card.b{border-color:rgba(63,185,80,.4)}
+.ask{margin-top:auto;font-size:22px;font-weight:600}
+.ask span{color:var(--purple2)}
+.card.b .ask span{color:var(--green2)}
+.bridge{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);text-align:center}
+.bridge svg,.rarr svg{width:56px;height:24px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.band{margin-top:28px;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:20px 28px;border:1px solid var(--border);border-radius:14px;background:rgba(22,27,34,.6)}
+.band b{font-size:26px;letter-spacing:-.01em}
+.band span{font-size:19px;color:var(--muted)}
+
+/* 4 live */
+.live{display:grid;grid-template-columns:1.4fr .6fr;gap:40px}
+.pcard{display:flex;flex-direction:column;gap:20px}
+.fields{display:grid;grid-template-columns:.8fr 1.2fr;gap:14px}
+.fields label{display:flex;flex-direction:column;gap:6px;font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.fields input{font:inherit;font-family:var(--sans);font-size:20px;letter-spacing:0;text-transform:none;color:var(--text);background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:11px 14px}
+.prompt{font-family:var(--mono);font-size:20.5px;line-height:1.65;background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:22px 26px;color:#c9d1d9}
+.prompt .sk{color:var(--purple2)}
+.prompt .hl{color:var(--blue)}
+.prompt .tg{color:var(--green2);font-weight:600}
+.hintline{font-size:16px;color:var(--dim)}
+.fields input::placeholder{color:var(--dim)}
+.clock{display:flex;flex-direction:column;gap:14px;border-left:1px solid var(--line);padding-left:36px}
+.digits{font-family:var(--mono);font-size:104px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.bar{height:6px;border-radius:6px;background:var(--surface);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--blue),var(--green));transition:width .5s linear}
+.target{font-size:18px;color:var(--muted)}
+.target b{color:var(--text)}
+body.t-warm .digits{color:var(--gold)} body.t-over .digits{color:var(--red)}
+.outs{list-style:none;margin-top:10px;display:flex;flex-direction:column;gap:10px;font-size:17px;color:var(--muted)}
+.outs li{display:flex;gap:10px}
+.outs li::before{content:"";flex:none;width:8px;height:8px;margin-top:8px;border-radius:2px;background:var(--purple)}
+
+/* 5 demos */
+.morph{display:grid;grid-template-columns:1.32fr .68fr;gap:48px;align-items:center}
+.screen{position:relative;height:440px}
+.screen svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.screen .sk{transform-box:view-box;transform-origin:50% 50%;animation:skA 10s cubic-bezier(.65,0,.35,1) infinite}
+.screen .pt{transform-box:view-box;transform-origin:50% 50%;opacity:0;animation:ptA 10s cubic-bezier(.65,0,.35,1) infinite}
+.screen .note{transform-box:view-box;transform-origin:85% 10%;animation:noteA 10s cubic-bezier(.65,0,.35,1) infinite}
+.screen .cursor{opacity:0;animation:curs 10s ease-in-out infinite}
+.screen .drip{transform-box:fill-box;transform-origin:center;opacity:0;animation:drip 10s ease-out infinite}
+.screen .spark{opacity:0;animation:spark 10s ease-out infinite}
+@keyframes skA{0%,28%{opacity:1;transform:rotate(-2.2deg) scale(1);filter:none}42%{opacity:0;transform:rotate(0) scale(1.02);filter:blur(6px)}100%{opacity:0;transform:rotate(0) scale(1.02)}}
+@keyframes noteA{0%,26%{transform:none;opacity:1}38%,100%{transform:translate(60px,-60px) rotate(25deg);opacity:0}}
+@keyframes ptA{0%,30%{opacity:0;transform:scale(.97);filter:blur(6px)}44%,94%{opacity:1;transform:none;filter:none}100%{opacity:0}}
+@keyframes spark{0%,32%{opacity:0}38%{opacity:1}48%,100%{opacity:0}}
+@keyframes curs{0%,54%{opacity:0;transform:translate(-70px,-50px)}62%,94%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes drip{0%,64%{transform:scale(.3);opacity:0}66%{opacity:.9}78%,100%{transform:scale(2.6);opacity:0}}
+.caps{position:relative;height:250px}
+.cap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.cap .n{font-family:var(--mono);font-size:15px;color:var(--dim);letter-spacing:.1em}
+.cap b{font-size:68px;font-weight:800;line-height:1;letter-spacing:-.04em}
+.cap p{font-size:21px;line-height:1.45;color:var(--muted)}
+.cap.c1 b{color:var(--gold)}
+.cap.c2 b{background-image:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.cap.c1{animation:c1 10s cubic-bezier(.65,0,.35,1) infinite}
+.cap.c2{opacity:0;animation:c2 10s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes c1{0%,28%{opacity:1;transform:none}38%,100%{opacity:0;transform:translateY(-14px)}}
+@keyframes c2{0%,34%{opacity:0;transform:translateY(14px)}44%,94%{opacity:1;transform:none}100%{opacity:0}}
+.steps{display:flex;gap:8px;margin-top:6px}
+.steps i{height:4px;flex:1;border-radius:4px;background:var(--surface2);overflow:hidden;position:relative}
+.steps i::after{content:"";position:absolute;inset:0;background-image:var(--grad);transform-origin:left;transform:scaleX(0)}
+.steps i:nth-child(1)::after{animation:s1 10s linear infinite}
+.steps i:nth-child(2)::after{animation:s2 10s linear infinite}
+@keyframes s1{0%{transform:scaleX(0)}36%,100%{transform:scaleX(1)}}
+@keyframes s2{0%,36%{transform:scaleX(0)}94%,100%{transform:scaleX(1)}}
+.golive{position:absolute;left:96px;right:96px;bottom:92px;display:flex;align-items:center;justify-content:center;gap:22px;padding:16px 26px;border-radius:999px;border:1px solid rgba(163,113,247,.45);background:linear-gradient(90deg,rgba(163,113,247,.10),rgba(88,166,255,.08),rgba(63,185,80,.08))}
+.golive .pill{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:15px;font-weight:700;letter-spacing:.18em;color:#1a0f0a;background:var(--red);padding:7px 14px;border-radius:999px}
+.golive .pill i{width:9px;height:9px;border-radius:50%;background:#fff;animation:blink 1.2s ease-in-out infinite}
+.golive span{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.golive em{font-style:normal;font-family:var(--sans);font-size:17px;color:var(--muted)}
+/* 6 reveal */
+.reveal{display:grid;grid-template-columns:1.15fr .85fr;gap:40px}
+.checks{list-style:none;display:flex;flex-direction:column;gap:12px}
+.check{display:flex;align-items:center;gap:16px;font-size:22px;padding:14px 18px;border:1px solid var(--border);border-radius:12px;background:rgba(22,27,34,.7);cursor:pointer;user-select:none}
+.check .box{flex:none;width:28px;height:28px;border-radius:7px;border:2px solid var(--border);display:grid;place-items:center;font-size:17px;font-weight:800;color:transparent}
+.check[aria-checked="true"]{border-color:rgba(63,185,80,.5);background:rgba(63,185,80,.07)}
+.check[aria-checked="true"] .box{background:var(--green);border-color:var(--green);color:#04260f}
+.slide.active .check{animation:pop .5s ease both}
+.slide.active .check:nth-child(2){animation-delay:.15s}.slide.active .check:nth-child(3){animation-delay:.3s}.slide.active .check:nth-child(4){animation-delay:.45s}.slide.active .check:nth-child(5){animation-delay:.6s}.slide.active .check:nth-child(6){animation-delay:.75s}
+@keyframes pop{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.verdict-card{border:1px solid rgba(63,185,80,.55);border-radius:18px;padding:30px;background:radial-gradient(400px 220px at 50% 0%,rgba(63,185,80,.18),transparent 70%),rgba(13,17,23,.9);display:flex;flex-direction:column;gap:18px}
+.verdict-card.partial{border-color:rgba(242,204,96,.6);background:radial-gradient(400px 220px at 50% 0%,rgba(242,204,96,.16),transparent 70%),rgba(13,17,23,.9)}
+.verdict-card.blocked{border-color:rgba(255,123,114,.6);background:radial-gradient(400px 220px at 50% 0%,rgba(255,123,114,.16),transparent 70%),rgba(13,17,23,.9)}
+.vbig{font-size:92px;font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--green2)}
+.partial .vbig{color:var(--gold)} .blocked .vbig{color:var(--red)}
+.slide.active .vbig{animation:stamp .6s cubic-bezier(.2,1.4,.4,1) 1s both}
+@keyframes stamp{from{opacity:0;transform:scale(1.4)}to{opacity:1;transform:none}}
+.verdicts{display:flex;gap:10px}
+.verdict{font:inherit;font-size:16px;font-weight:600;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer}
+.verdict[aria-pressed="true"].r{color:var(--green2);border-color:var(--green);background:rgba(63,185,80,.12)}
+.verdict[aria-pressed="true"].p{color:var(--gold);border-color:var(--gold);background:rgba(242,204,96,.1)}
+.verdict[aria-pressed="true"].b{color:var(--red);border-color:var(--red);background:rgba(255,123,114,.1)}
+.built{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:16px;font-size:18px;color:var(--muted)}
+.built b{font-family:var(--mono);font-size:30px;color:var(--text)}
+.next{font-size:18px;line-height:1.5;color:var(--muted)}
+.next b{color:var(--text)}
+
+/* 8 recap */
+.recap{display:grid;grid-template-columns:1fr 80px 1fr 80px 1fr;align-items:stretch}
+.rc{border:1px solid var(--border);border-radius:16px;padding:30px;background:rgba(22,27,34,.65);display:flex;flex-direction:column;gap:10px;min-height:230px}
+.rc .n{font-family:var(--mono);font-size:14px;color:var(--dim)}
+.rc b{font-size:40px;font-weight:800;letter-spacing:-.03em}
+.rc p{font-size:20px;line-height:1.45;color:var(--muted)}
+.r1{border-color:rgba(242,204,96,.4)} .r1 b{color:var(--gold)}
+.r2{border-color:rgba(163,113,247,.45)} .r2 b{color:var(--purple2)}
+.r3{border-color:rgba(63,185,80,.45)} .r3 b{color:var(--green2)}
+.rarr{display:flex;align-items:center;justify-content:center}
+
+/* 9 your turn */
+.turn{display:grid;grid-template-columns:1.4fr 1fr .85fr;gap:22px}
+.turn .card{display:flex;flex-direction:column;gap:14px;padding:26px}
+.num{font-family:var(--mono);font-size:14px;color:var(--purple2)}
+.turn code{font-family:var(--mono);font-size:15px;line-height:1.7;color:#c9d1d9;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;display:block}
+.turn code .d{color:var(--green2)}
+.turn p{font-size:19px;line-height:1.5;color:var(--muted)}
+.links{margin-top:22px;display:grid;grid-template-columns:repeat(3,1fr) 260px;gap:16px}
+.links a{display:flex;flex-direction:column;gap:4px;padding:16px 20px;border:1px solid var(--border);border-radius:12px;background:rgba(22,27,34,.6);color:var(--text);text-decoration:none}
+.links a:hover{border-color:var(--purple)}
+.links a b{font-size:19px}
+.links a span{font-family:var(--mono);font-size:14px;color:var(--muted)}
+.qa{display:grid;place-items:center;border-radius:12px;font-size:30px;font-weight:800;letter-spacing:-.02em;background:linear-gradient(95deg,#8957e5,#1f6feb 55%,#238636)}
+.by{margin-top:26px;font-size:18px;color:var(--muted)}
+.by b{color:var(--text)}
+
+.works{margin-top:22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.works .wl{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-right:6px}
+.works .wc{font-size:17px;font-weight:600;padding:8px 16px;border-radius:999px;border:1px solid var(--border);background:rgba(22,27,34,.7)}
+.works .wc.plus{border-style:dashed;color:var(--purple2);border-color:rgba(163,113,247,.6)}
+/* 8 recap: two loops */
+.h2s{font-size:54px;margin-bottom:14px}
+.loops{display:block;width:1408px;height:450px;overflow:visible}
+.loops text{font-family:var(--sans);fill:var(--text)}
+.lp-fill.l{fill:rgba(163,113,247,.06)} .lp-fill.r{fill:rgba(63,185,80,.06)}
+.lp-track{fill:none;stroke-width:2}
+.lp-track.l{stroke:rgba(163,113,247,.55)} .lp-track.r{stroke:rgba(86,211,100,.5)}
+.lp-chev{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lp-chev.l{stroke:rgba(210,168,255,.75)} .lp-chev.r{stroke:rgba(86,211,100,.75)}
+.entry{fill:none;stroke:rgba(242,204,96,.7);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bridge{fill:none;stroke:var(--border);stroke-width:2;stroke-dasharray:6 8;transition:stroke .4s}
+.loops.agreed .bridge{stroke:var(--green2);stroke-dasharray:none}
+.st{color:var(--purple2)} .st.r{color:var(--green2)} .st.au{color:var(--gold)}
+.st circle{fill:var(--bg);stroke:currentColor;stroke-width:2.5;transform-box:fill-box;transform-origin:center;transition:fill .25s,transform .25s}
+.st text{font-size:19px;font-weight:600;fill:var(--muted);transition:fill .25s}
+.st.hit circle{fill:currentColor;transform:scale(1.45)}
+.st.hit text{fill:var(--text)}
+.st.sh text{font-weight:800;fill:var(--green2)}
+.imag{color:var(--gold)}
+.imag circle{fill:rgba(242,204,96,.08);stroke-width:2.5}
+.imag.hit circle{fill:rgba(242,204,96,.25);transform:scale(1.08)}
+.imag path{fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.loops .imag .il{font-size:22px;font-weight:800;fill:var(--gold)}
+.loops .imag .is{font-size:15px;font-weight:400;fill:var(--muted)}
+.gate{color:var(--gold)}
+.gate circle{fill:var(--bg);stroke-dasharray:5 5}
+.gate.hit circle{fill:rgba(242,204,96,.18);transform:scale(1.12)}
+.loops .gate .gq{font-size:26px;font-weight:800;fill:var(--gold)}
+.loops .gate .gl{font-size:18px;font-weight:700;fill:var(--gold)}
+.loops.agreed .gate{color:var(--green2)}
+.loops.agreed .gate circle{stroke-dasharray:none;fill:rgba(63,185,80,.16)}
+.loops.agreed .gate .gq,.loops.agreed .gate .gl{fill:var(--green2)}
+.loops .nyet{font-family:var(--mono);font-size:15px;font-weight:600;fill:var(--gold);opacity:0;transition:opacity .3s}
+.loops .nyet.show{opacity:1}
+.loops .lk{font-family:var(--mono);font-size:13px;letter-spacing:.2em;fill:var(--dim)}
+.loops .lb{font-size:42px;font-weight:800;letter-spacing:-.03em}
+.loops .lb.p{fill:var(--purple2)} .loops .lb.g{fill:var(--green2)}
+.loops .ls{font-size:15px;fill:var(--muted)}
+.chip rect{fill:var(--surface);stroke:var(--border)}
+.loops .chip text{font-family:var(--mono);font-size:16px;fill:var(--text)}
+.chip{transform-box:fill-box;transform-origin:center}
+.chip.pop{animation:pop .5s ease}
+@keyframes pop{40%{transform:scale(1.1)}}
+.ping{fill:none;stroke:var(--green2);stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center}
+.ping.go{animation:ping 1.1s ease-out}
+@keyframes ping{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(3.4)}}
+#lpDot{fill:#fff}
+.lp-tr{fill:var(--purple2)}
+.qs{margin-top:20px;font-size:30px}
+
+/* 9 repository */
+.repo{margin-top:24px;display:grid;grid-template-columns:1.25fr repeat(3,1fr);border:1px solid var(--border);border-radius:16px;overflow:hidden;background:linear-gradient(180deg,rgba(28,33,41,.92),rgba(13,17,23,.92))}
+.repo a{display:flex;align-items:center;gap:16px;padding:22px 24px;min-width:0;color:var(--text);text-decoration:none;transition:background .2s}
+.repo a>span{min-width:0}
+.repo a:hover{background:rgba(240,246,252,.04)}
+.repo a:focus-visible,.qr-card:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.repo b{display:block;font-size:19px;font-weight:700}
+.repo em{display:block;font-style:normal;font-size:15px;color:var(--muted);margin-top:3px}
+.repo-id{background:rgba(1,4,9,.55);border-right:1px solid var(--border)}
+.repo-id b{font-family:var(--mono);font-size:18px;overflow-wrap:anywhere}
+.turn code{overflow-wrap:anywhere}
+.ghm{width:48px;height:48px;fill:var(--text);flex:none}
+.ri+.ri{border-left:1px solid var(--line)}
+.ri .ico{flex:none}
+.ri.g .ico{stroke:var(--green2)} .ri.p .ico{stroke:var(--purple2)} .ri.b .ico{stroke:var(--blue)}
+
+/* 10 thank you */
+.slide.thanks{display:flex;align-items:center}
+.ty-grid{width:100%;display:grid;grid-template-columns:1fr 340px;gap:80px;align-items:center}
+.ty{font-size:156px;line-height:1.02;letter-spacing:-.05em;font-weight:800;max-width:none;margin:0;padding-bottom:10px;
+  background-image:linear-gradient(95deg,#d2a8ff 0%,#79c0ff 30%,#56d364 55%,#79c0ff 80%,#d2a8ff 100%);background-size:250% 100%;background-position:0% 50%;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.slide.active .ty{animation:shimmer 7s ease-in-out infinite alternate}
+@keyframes shimmer{to{background-position:100% 50%}}
+.ty-q{margin-top:14px;font-size:44px;font-weight:700;letter-spacing:-.02em;color:var(--muted)}
+.ty-q b{color:var(--text)}
+.ty-line{margin-top:40px;display:flex;align-items:center;gap:16px;font-family:var(--mono);font-size:20px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.ty-line i{font-style:normal;color:var(--dim)}
+.ty-line .y{color:var(--gold)} .ty-line .p{color:var(--purple2)} .ty-line .gr{color:var(--green2)}
+.slide.active .ty-line span{animation:seq 4.5s ease-in-out infinite;opacity:.35}
+.slide.active .ty-line span:nth-of-type(2){animation-delay:1.5s}
+.slide.active .ty-line span:nth-of-type(3){animation-delay:3s}
+@keyframes seq{0%,40%{opacity:1}55%,100%{opacity:.35}}
+.ty-by{margin-top:60px;font-size:22px;color:var(--muted)}
+.ty-by b{color:var(--text)}
+.me{margin-top:46px;display:inline-flex;align-items:center;gap:20px;padding:16px 18px 16px 16px;border:1px solid var(--border);border-radius:18px;color:var(--text);text-decoration:none;
+  background:linear-gradient(180deg,rgba(28,33,41,.92),rgba(13,17,23,.92));transition:border-color .2s}
+.me:hover{border-color:#0a66c2}
+.me:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.me .li{width:58px;height:58px;flex:none;border-radius:10px}
+.me .who b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.me .who em{display:block;font-style:normal;font-size:19px;color:var(--muted);margin-top:2px}
+.me .cta{margin-left:22px;padding:10px 18px;border-radius:12px;border:1px solid rgba(10,102,194,.75);background:rgba(10,102,194,.16);font-size:16px;font-weight:700;color:#cfe3ff;line-height:1.3}
+.me .cta i{display:block;font-style:normal;font-family:var(--mono);font-size:13px;font-weight:400;color:#8fb8ef}
+.qr-card{display:flex;flex-direction:column;align-items:center;gap:16px;padding:26px 26px 22px;border:1px solid var(--border);border-radius:20px;color:var(--text);text-decoration:none;
+  background:linear-gradient(180deg,rgba(28,33,41,.92),rgba(13,17,23,.92));box-shadow:0 30px 80px -30px rgba(163,113,247,.45)}
+.qr-card:hover{border-color:var(--purple)}
+.qr svg{display:block;width:268px;height:268px;border-radius:12px}
+.qr-meta{display:flex;align-items:center;gap:10px;max-width:100%;min-width:0}
+.qr-meta .ghm{width:26px;height:26px}
+.qr-meta b{font-family:var(--mono);font-size:16px;overflow-wrap:anywhere}
+.qr-card>span{font-size:15px;color:var(--muted);text-align:center}
+.labs{margin-top:20px;font-size:22px;line-height:1.4;color:var(--muted)}
+.edition{position:absolute;left:96px;right:96px;bottom:84px;font-size:16px;line-height:1.4;color:var(--muted)}
+.edition a{color:var(--blue)}
+/* chrome */
+.chrome{position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;gap:22px;padding:0 96px;z-index:5;border-top:1px solid var(--line);background:rgba(1,4,9,.55);transition:opacity .3s}
+body.on-poster .chrome{opacity:0;pointer-events:none}
+.brand{font-size:15px;color:var(--dim);white-space:nowrap}
+.brand b{color:var(--muted);font-weight:600}
+.prog{flex:1;height:3px;border-radius:3px;background:var(--surface);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--blue),var(--green));transition:width .4s}
+.tchip{display:none;align-items:center;gap:8px;font-family:var(--mono);font-size:16px;padding:5px 12px;border-radius:999px;border:1px solid var(--border);color:var(--text)}
+.tchip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);animation:blink 1.4s infinite}
+body.timer-on .tchip{display:inline-flex}
+.counter{font-family:var(--mono);font-size:15px;color:var(--muted);min-width:60px;text-align:right}
+.nav{display:flex;gap:8px}
+.nav button{font:inherit;width:40px;height:40px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:17px;cursor:pointer}
+@keyframes blink{50%{opacity:.35}}
+
+.notes-panel{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;z-index:20;display:none;background:rgba(1,4,9,.97);border-top:1px solid var(--border);padding:16px 28px 22px;font-size:16px;line-height:1.55}
+body.show-notes .notes-panel{display:block}
+.notes-panel h4{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--purple2);margin-bottom:8px}
+.notes-panel ul{padding-left:20px}
+.notes-panel b{color:var(--gold)}
+.toast{position:fixed;top:16px;right:16px;z-index:30;font-size:13px;color:var(--muted);background:rgba(1,4,9,.92);border:1px solid var(--border);border-radius:10px;padding:10px 14px;transition:opacity .6s}
+.toast.hide{opacity:0;pointer-events:none}
+.toast kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--border);border-radius:5px;padding:0 5px;color:var(--text)}
+
+@media (prefers-reduced-motion:reduce){
+  .slide.active .ab-hi .wave,.slide.active .tags span{animation:none}
+  .slide.active .ty,.slide.active .ty-line span,.chip.pop,.ping.go{animation:none}
+  .slide.active .ty-line span{opacity:1}
+  .slide,.slide.active{transition:none}
+  .screen .sk,.screen .note{animation:none;opacity:0}.screen .pt,.cap.c2{animation:none;opacity:1}.cap.c1{animation:none;opacity:0}.screen .drip,.screen .spark,.steps i::after{display:none}.screen .cursor{animation:none;opacity:1}.golive .pill i,.slide.active .check,.slide.active .vbig,.kicker.live-k i,.tchip::before{animation:none}
+}
+@media print{
+  html,body{overflow:visible}
+  .stage{position:relative;top:auto;left:auto;transform:none;height:auto}
+  .slide{position:relative;opacity:1;visibility:visible;transform:none;height:900px;break-after:page}
+  .chrome,.notes-panel,.toast{display:none}
+}
+@media (prefers-color-scheme:light){html,body{background:#d0d7de}}
+</style>
+</head>
+<body>
+<main class="stage" id="stage" aria-label="Presentation: From Imagine If to Ship It">
+<!-- ============ 1 · POSTER ============ -->
+<section class="slide poster" data-title="From “Imagine If” to “Ship It”" aria-label="1 of 11: Poster">
+  <iframe title="Poster: From Imagine If to Ship It" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;From “Imagine If” to “Ship It” · GitHub Copilot + AI-SDLC&lt;/title&gt;
+&lt;style&gt;
+:root{
+  --bg:#0a0d12; --bg2:#010409; --surface:#161b22; --border:#30363d; --line:#21262d;
+  --text:#f0f6fc; --muted:#8b949e; --dim:#6e7681;
+  --green:#3fb950; --green2:#56d364; --purple:#a371f7; --purple2:#d2a8ff; --blue:#58a6ff; --gold:#e3b341;
+  --sans:&quot;Mona Sans&quot;,&quot;Hubot Sans&quot;,-apple-system,BlinkMacSystemFont,&quot;Segoe UI Variable Display&quot;,&quot;Segoe UI&quot;,&quot;Noto Sans&quot;,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,&quot;SF Mono&quot;,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg2);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body{display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage{width:1600px;height:900px;position:relative;flex:none;overflow:hidden;
+  background:
+    radial-gradient(1000px 600px at 50% 118%, rgba(163,113,247,.20), transparent 60%),
+    radial-gradient(700px 420px at 92% 62%, rgba(63,185,80,.12), transparent 65%),
+    radial-gradient(700px 420px at 6% 58%, rgba(227,179,65,.07), transparent 65%),
+    var(--bg);
+  box-shadow:0 30px 90px rgba(0,0,0,.65)}
+.stage::before{content:&quot;&quot;;position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(240,246,252,.06) 1px,transparent 1px);background-size:26px 26px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 60%,#000 0%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 60%,#000 0%,transparent 75%)}
+.wrap{position:absolute;inset:0;padding:44px 64px 38px;display:flex;flex-direction:column}
+
+/* top */
+.top{display:flex;align-items:center;justify-content:space-between;height:32px}
+.kicker{font-family:var(--mono);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+
+/* headline */
+.head{margin-top:44px;text-align:center}
+h1{font-size:76px;line-height:1;font-weight:800;letter-spacing:-.04em}
+h1 .w{color:#7d8590;font-weight:700}
+h1 .a{color:#f2cc60}
+h1 .b{background:linear-gradient(95deg,#d2a8ff 0%,#79c0ff 50%,#56d364 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin-top:18px;font-size:24px;font-weight:600;letter-spacing:-.01em}
+.sub i{font-style:normal;color:var(--dim);margin:0 10px;font-weight:400}
+.tag{margin-top:10px;font-size:19px;color:var(--muted)}
+
+/* triptych */
+.trip{margin-top:42px;display:grid;grid-template-columns:1fr 64px 1fr 64px 1fr;align-items:center}
+.panel{position:relative}
+.vis{height:262px;position:relative}
+.vis svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cap{margin-top:20px;display:flex;align-items:baseline;gap:12px;justify-content:center}
+.cap .n{font-family:var(--mono);font-size:13px;color:var(--dim)}
+.cap .t{font-size:30px;font-weight:800;letter-spacing:-.03em}
+.cap .d{font-size:15px;color:var(--muted)}
+.p1 .cap .t{color:#f2cc60}
+.p2 .cap .t{color:var(--purple2)}
+.p3 .cap .t{color:var(--green2)}
+.capline{text-align:center;font-size:15px;color:var(--muted);margin-top:6px}
+.arrow{height:262px;display:flex;align-items:center;justify-content:center}
+.arrow svg{width:52px;height:20px;overflow:visible}
+
+/* motion */
+.ripple{transform-origin:center;transform-box:fill-box;animation:rip 2.6s ease-out infinite}
+@keyframes rip{0%{transform:scale(.3);opacity:.9}70%{opacity:0}100%{transform:scale(2.4);opacity:0}}
+.live{animation:blink 1.8s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.flow{stroke-dasharray:6 8;animation:dash 1.4s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-28}}
+@media (prefers-reduced-motion:reduce){.ripple,.live,.flow{animation:none}}
+
+/* topics */
+.topics{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.topic{padding:20px 22px 0 0;display:flex;gap:14px}
+.topic+.topic{padding-left:24px;border-left:1px solid var(--line)}
+.topic svg{flex:none;width:22px;height:22px;margin-top:2px;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.topic b{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.topic span{display:block;font-size:14px;color:var(--muted);margin-top:4px;line-height:1.4}
+.foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:26px}
+.me b{display:block;font-size:17px;font-weight:700}
+.me span{font-size:14px;color:var(--muted)}
+.claim{font-size:15px;color:var(--muted);text-align:right}
+.claim b{color:var(--text);font-weight:600}
+
+@media print{@page{size:16in 9in;margin:0}body{display:block;background:var(--bg)}.stage{transform:none!important;box-shadow:none}}
+@media (prefers-color-scheme:light){html,body{background:#d0d7de}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;main class=&quot;stage&quot; id=&quot;stage&quot; aria-label=&quot;Poster: From Imagine If to Ship It — GitHub Copilot plus AI-SDLC&quot;&gt;
+&lt;div class=&quot;wrap&quot;&gt;
+
+  &lt;header class=&quot;top&quot;&gt;
+    &lt;div&gt;&lt;/div&gt;
+    &lt;div class=&quot;kicker&quot;&gt;The Art of the Possible&lt;/div&gt;
+  &lt;/header&gt;
+
+  &lt;section class=&quot;head&quot;&gt;
+    &lt;h1&gt;&lt;span class=&quot;w&quot;&gt;From&lt;/span&gt; &lt;span class=&quot;a&quot;&gt;“Imagine If”&lt;/span&gt; &lt;span class=&quot;w&quot;&gt;to&lt;/span&gt; &lt;span class=&quot;b&quot;&gt;“Ship It”&lt;/span&gt;&lt;/h1&gt;
+    &lt;div class=&quot;sub&quot;&gt;GitHub Copilot &lt;i&gt;+&lt;/i&gt; AI-SDLC&lt;/div&gt;
+    &lt;p class=&quot;tag&quot;&gt;Turn a business idea into a working prototype, then into engineered software.&lt;/p&gt;
+  &lt;/section&gt;
+
+  &lt;section class=&quot;trip&quot; aria-label=&quot;One idea, three moments&quot;&gt;
+    &lt;!-- 1 IMAGINE IF : the napkin sketch --&gt;
+    &lt;div class=&quot;panel p1&quot;&gt;
+      &lt;div class=&quot;vis&quot;&gt;
+        &lt;svg viewBox=&quot;0 0 430 262&quot; aria-hidden=&quot;true&quot;&gt;
+          &lt;defs&gt;
+            &lt;filter id=&quot;pencil&quot;&gt;&lt;feTurbulence type=&quot;fractalNoise&quot; baseFrequency=&quot;.9&quot; numOctaves=&quot;2&quot; result=&quot;n&quot;/&gt;&lt;feDisplacementMap in=&quot;SourceGraphic&quot; in2=&quot;n&quot; scale=&quot;2.2&quot;/&gt;&lt;/filter&gt;
+            &lt;linearGradient id=&quot;paper&quot; x1=&quot;0&quot; y1=&quot;0&quot; x2=&quot;1&quot; y2=&quot;1&quot;&gt;&lt;stop offset=&quot;0&quot; stop-color=&quot;#f7f2e7&quot;/&gt;&lt;stop offset=&quot;1&quot; stop-color=&quot;#ebe3d2&quot;/&gt;&lt;/linearGradient&gt;
+          &lt;/defs&gt;
+          &lt;g transform=&quot;rotate(-2.2 215 131)&quot;&gt;
+            &lt;rect x=&quot;34&quot; y=&quot;12&quot; width=&quot;362&quot; height=&quot;236&quot; rx=&quot;4&quot; fill=&quot;url(#paper)&quot;/&gt;
+            &lt;rect x=&quot;34&quot; y=&quot;12&quot; width=&quot;362&quot; height=&quot;236&quot; rx=&quot;4&quot; fill=&quot;none&quot; stroke=&quot;#000&quot; stroke-opacity=&quot;.08&quot;/&gt;
+            &lt;g filter=&quot;url(#pencil)&quot; fill=&quot;none&quot; stroke=&quot;#3b3f46&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;
+              &lt;path d=&quot;M58 40 L372 38 L374 226 L56 228 Z&quot; stroke-opacity=&quot;.75&quot;/&gt;
+              &lt;path d=&quot;M60 62 L372 61&quot; stroke-opacity=&quot;.5&quot;/&gt;
+              &lt;circle cx=&quot;72&quot; cy=&quot;51&quot; r=&quot;3&quot;/&gt;&lt;circle cx=&quot;84&quot; cy=&quot;51&quot; r=&quot;3&quot;/&gt;
+              &lt;path d=&quot;M60 64 L60 226 M110 63 L111 226&quot; stroke-opacity=&quot;.55&quot;/&gt;
+              &lt;path d=&quot;M70 84 h28 M70 102 h22 M70 120 h26 M70 138 h18&quot; stroke-opacity=&quot;.55&quot;/&gt;
+              &lt;path d=&quot;M124 78 h70 v42 h-70 Z&quot;/&gt;&lt;path d=&quot;M206 77 h70 v43 h-70 Z&quot;/&gt;&lt;path d=&quot;M288 78 h72 v42 h-72 Z&quot;/&gt;
+              &lt;path d=&quot;M134 98 l10 -8 l10 6 l12 -10&quot; stroke-opacity=&quot;.7&quot;/&gt;
+              &lt;text x=&quot;236&quot; y=&quot;106&quot; font-family=&quot;Segoe Print,Bradley Hand,Comic Sans MS,cursive&quot; font-size=&quot;22&quot; fill=&quot;#3b3f46&quot; stroke=&quot;none&quot;&gt;?&lt;/text&gt;
+              &lt;text x=&quot;316&quot; y=&quot;106&quot; font-family=&quot;Segoe Print,Bradley Hand,Comic Sans MS,cursive&quot; font-size=&quot;22&quot; fill=&quot;#3b3f46&quot; stroke=&quot;none&quot;&gt;$&lt;/text&gt;
+              &lt;path d=&quot;M126 210 L160 176 L196 188 L232 150 L266 162 L304 128 L356 140&quot; stroke-width=&quot;2.4&quot;/&gt;
+              &lt;path d=&quot;M124 214 h234&quot; stroke-opacity=&quot;.4&quot;/&gt;
+              &lt;path d=&quot;M290 182 q22 -30 50 -18&quot; stroke=&quot;#c2410c&quot; stroke-opacity=&quot;.8&quot;/&gt;
+              &lt;path d=&quot;M334 158 l7 6 l-9 3&quot; stroke=&quot;#c2410c&quot; stroke-opacity=&quot;.8&quot;/&gt;
+            &lt;/g&gt;
+            &lt;!-- sticky note --&gt;
+            &lt;g transform=&quot;rotate(7 330 30)&quot;&gt;
+              &lt;rect x=&quot;292&quot; y=&quot;-8&quot; width=&quot;98&quot; height=&quot;78&quot; fill=&quot;#f2cc60&quot;/&gt;
+              &lt;path d=&quot;M292 70 h98 v-6 c-30 4 -70 4 -98 6Z&quot; fill=&quot;#000&quot; fill-opacity=&quot;.08&quot;/&gt;
+              &lt;g fill=&quot;none&quot; stroke=&quot;#5a4a12&quot; stroke-width=&quot;2.2&quot; stroke-linecap=&quot;round&quot;&gt;
+                &lt;path d=&quot;M341 10 a13 13 0 0 0 -8 23 c2 2 3 4 3 7 h10 c0 -3 1 -5 3 -7 a13 13 0 0 0 -8 -23Z&quot;/&gt;
+                &lt;path d=&quot;M337 46 h8 M338 51 h6&quot;/&gt;
+                &lt;path d=&quot;M318 18 l-6 -4 M364 18 l6 -4 M314 30 h-7 M368 30 h7&quot;/&gt;
+              &lt;/g&gt;
+            &lt;/g&gt;
+          &lt;/g&gt;
+        &lt;/svg&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;cap&quot;&gt;&lt;span class=&quot;n&quot;&gt;01&lt;/span&gt;&lt;span class=&quot;t&quot;&gt;Imagine if&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;capline&quot;&gt;A business idea, on a napkin&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;arrow&quot;&gt;&lt;svg viewBox=&quot;0 0 52 20&quot; aria-hidden=&quot;true&quot;&gt;&lt;path class=&quot;flow&quot; d=&quot;M2 10 H44&quot; stroke=&quot;#6e7681&quot; stroke-width=&quot;2&quot; fill=&quot;none&quot;/&gt;&lt;path d=&quot;M38 3 L48 10 L38 17&quot; stroke=&quot;#8b949e&quot; stroke-width=&quot;2&quot; fill=&quot;none&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
+
+    &lt;!-- 2 CLICK HERE : the prototype --&gt;
+    &lt;div class=&quot;panel p2&quot;&gt;
+      &lt;div class=&quot;vis&quot;&gt;
+        &lt;svg viewBox=&quot;0 0 430 262&quot; aria-hidden=&quot;true&quot;&gt;
+          &lt;defs&gt;
+            &lt;linearGradient id=&quot;bar&quot; x1=&quot;0&quot; y1=&quot;1&quot; x2=&quot;0&quot; y2=&quot;0&quot;&gt;&lt;stop offset=&quot;0&quot; stop-color=&quot;#8957e5&quot;/&gt;&lt;stop offset=&quot;1&quot; stop-color=&quot;#d2a8ff&quot;/&gt;&lt;/linearGradient&gt;
+            &lt;filter id=&quot;sh&quot; x=&quot;-20%&quot; y=&quot;-20%&quot; width=&quot;140%&quot; height=&quot;150%&quot;&gt;&lt;feDropShadow dx=&quot;0&quot; dy=&quot;18&quot; stdDeviation=&quot;18&quot; flood-color=&quot;#000&quot; flood-opacity=&quot;.55&quot;/&gt;&lt;/filter&gt;
+          &lt;/defs&gt;
+          &lt;g filter=&quot;url(#sh)&quot;&gt;
+            &lt;rect x=&quot;20&quot; y=&quot;10&quot; width=&quot;390&quot; height=&quot;242&quot; rx=&quot;12&quot; fill=&quot;#0d1117&quot; stroke=&quot;#a371f7&quot; stroke-opacity=&quot;.55&quot;/&gt;
+          &lt;/g&gt;
+          &lt;rect x=&quot;20&quot; y=&quot;10&quot; width=&quot;390&quot; height=&quot;30&quot; rx=&quot;12&quot; fill=&quot;#161b22&quot;/&gt;&lt;rect x=&quot;20&quot; y=&quot;28&quot; width=&quot;390&quot; height=&quot;12&quot; fill=&quot;#161b22&quot;/&gt;
+          &lt;circle cx=&quot;38&quot; cy=&quot;25&quot; r=&quot;4.5&quot; fill=&quot;#ff5f57&quot;/&gt;&lt;circle cx=&quot;53&quot; cy=&quot;25&quot; r=&quot;4.5&quot; fill=&quot;#febc2e&quot;/&gt;&lt;circle cx=&quot;68&quot; cy=&quot;25&quot; r=&quot;4.5&quot; fill=&quot;#28c840&quot;/&gt;
+          &lt;rect x=&quot;140&quot; y=&quot;18&quot; width=&quot;150&quot; height=&quot;14&quot; rx=&quot;7&quot; fill=&quot;#0d1117&quot;/&gt;
+          &lt;rect x=&quot;20&quot; y=&quot;40&quot; width=&quot;64&quot; height=&quot;212&quot; fill=&quot;#11161d&quot;/&gt;
+          &lt;rect x=&quot;32&quot; y=&quot;56&quot; width=&quot;40&quot; height=&quot;8&quot; rx=&quot;4&quot; fill=&quot;#a371f7&quot;/&gt;
+          &lt;rect x=&quot;32&quot; y=&quot;76&quot; width=&quot;34&quot; height=&quot;6&quot; rx=&quot;3&quot; fill=&quot;#30363d&quot;/&gt;&lt;rect x=&quot;32&quot; y=&quot;92&quot; width=&quot;38&quot; height=&quot;6&quot; rx=&quot;3&quot; fill=&quot;#30363d&quot;/&gt;&lt;rect x=&quot;32&quot; y=&quot;108&quot; width=&quot;30&quot; height=&quot;6&quot; rx=&quot;3&quot; fill=&quot;#30363d&quot;/&gt;&lt;rect x=&quot;32&quot; y=&quot;124&quot; width=&quot;36&quot; height=&quot;6&quot; rx=&quot;3&quot; fill=&quot;#30363d&quot;/&gt;
+          &lt;g font-family=&quot;Segoe UI,Helvetica,Arial,sans-serif&quot;&gt;
+            &lt;rect x=&quot;98&quot; y=&quot;54&quot; width=&quot;94&quot; height=&quot;50&quot; rx=&quot;8&quot; fill=&quot;#161b22&quot; stroke=&quot;#30363d&quot;/&gt;
+            &lt;text x=&quot;108&quot; y=&quot;72&quot; font-size=&quot;9&quot; fill=&quot;#8b949e&quot;&gt;Customers&lt;/text&gt;&lt;text x=&quot;108&quot; y=&quot;94&quot; font-size=&quot;18&quot; font-weight=&quot;700&quot; fill=&quot;#f0f6fc&quot;&gt;12.4K&lt;/text&gt;
+            &lt;rect x=&quot;202&quot; y=&quot;54&quot; width=&quot;94&quot; height=&quot;50&quot; rx=&quot;8&quot; fill=&quot;#161b22&quot; stroke=&quot;#30363d&quot;/&gt;
+            &lt;text x=&quot;212&quot; y=&quot;72&quot; font-size=&quot;9&quot; fill=&quot;#8b949e&quot;&gt;Growth&lt;/text&gt;&lt;text x=&quot;212&quot; y=&quot;94&quot; font-size=&quot;18&quot; font-weight=&quot;700&quot; fill=&quot;#56d364&quot;&gt;+24%&lt;/text&gt;
+            &lt;rect x=&quot;306&quot; y=&quot;54&quot; width=&quot;92&quot; height=&quot;50&quot; rx=&quot;8&quot; fill=&quot;#161b22&quot; stroke=&quot;#30363d&quot;/&gt;
+            &lt;text x=&quot;316&quot; y=&quot;72&quot; font-size=&quot;9&quot; fill=&quot;#8b949e&quot;&gt;Revenue&lt;/text&gt;&lt;text x=&quot;316&quot; y=&quot;94&quot; font-size=&quot;18&quot; font-weight=&quot;700&quot; fill=&quot;#f0f6fc&quot;&gt;$3.2M&lt;/text&gt;
+            &lt;rect x=&quot;98&quot; y=&quot;114&quot; width=&quot;300&quot; height=&quot;126&quot; rx=&quot;8&quot; fill=&quot;#161b22&quot; stroke=&quot;#30363d&quot;/&gt;
+            &lt;text x=&quot;110&quot; y=&quot;132&quot; font-size=&quot;9.5&quot; fill=&quot;#c9d1d9&quot; font-weight=&quot;600&quot;&gt;Opportunity by quarter&lt;/text&gt;
+          &lt;/g&gt;
+          &lt;g fill=&quot;url(#bar)&quot;&gt;
+            &lt;rect x=&quot;114&quot; y=&quot;196&quot; width=&quot;22&quot; height=&quot;30&quot; rx=&quot;3&quot;/&gt;&lt;rect x=&quot;146&quot; y=&quot;184&quot; width=&quot;22&quot; height=&quot;42&quot; rx=&quot;3&quot;/&gt;&lt;rect x=&quot;178&quot; y=&quot;190&quot; width=&quot;22&quot; height=&quot;36&quot; rx=&quot;3&quot;/&gt;&lt;rect x=&quot;210&quot; y=&quot;172&quot; width=&quot;22&quot; height=&quot;54&quot; rx=&quot;3&quot;/&gt;&lt;rect x=&quot;242&quot; y=&quot;160&quot; width=&quot;22&quot; height=&quot;66&quot; rx=&quot;3&quot;/&gt;&lt;rect x=&quot;274&quot; y=&quot;164&quot; width=&quot;22&quot; height=&quot;62&quot; rx=&quot;3&quot;/&gt;&lt;rect x=&quot;306&quot; y=&quot;146&quot; width=&quot;22&quot; height=&quot;80&quot; rx=&quot;3&quot;/&gt;
+          &lt;/g&gt;
+          &lt;rect x=&quot;340&quot; y=&quot;194&quot; width=&quot;48&quot; height=&quot;24&quot; rx=&quot;6&quot; fill=&quot;#8957e5&quot;/&gt;
+          &lt;text x=&quot;364&quot; y=&quot;210&quot; font-family=&quot;Segoe UI,Helvetica,Arial,sans-serif&quot; font-size=&quot;10&quot; font-weight=&quot;700&quot; fill=&quot;#fff&quot; text-anchor=&quot;middle&quot;&gt;Try it&lt;/text&gt;
+          &lt;circle class=&quot;ripple&quot; cx=&quot;372&quot; cy=&quot;212&quot; r=&quot;10&quot; fill=&quot;none&quot; stroke=&quot;#d2a8ff&quot; stroke-width=&quot;2&quot;/&gt;
+          &lt;path d=&quot;M370 208 l0 24 l6 -6 l4 9 l4 -2 l-4 -9 l8 0 Z&quot; fill=&quot;#fff&quot; stroke=&quot;#0d1117&quot; stroke-width=&quot;1.4&quot; stroke-linejoin=&quot;round&quot;/&gt;
+        &lt;/svg&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;cap&quot;&gt;&lt;span class=&quot;n&quot;&gt;02&lt;/span&gt;&lt;span class=&quot;t&quot;&gt;Click here&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;capline&quot;&gt;A branded prototype leaders can touch&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;arrow&quot;&gt;&lt;svg viewBox=&quot;0 0 52 20&quot; aria-hidden=&quot;true&quot;&gt;&lt;path class=&quot;flow&quot; d=&quot;M2 10 H44&quot; stroke=&quot;#6e7681&quot; stroke-width=&quot;2&quot; fill=&quot;none&quot;/&gt;&lt;path d=&quot;M38 3 L48 10 L38 17&quot; stroke=&quot;#8b949e&quot; stroke-width=&quot;2&quot; fill=&quot;none&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
+
+    &lt;!-- 3 SHIP IT : in production --&gt;
+    &lt;div class=&quot;panel p3&quot;&gt;
+      &lt;div class=&quot;vis&quot;&gt;
+        &lt;svg viewBox=&quot;0 0 430 262&quot; aria-hidden=&quot;true&quot;&gt;
+          &lt;defs&gt;
+            &lt;linearGradient id=&quot;bar2&quot; x1=&quot;0&quot; y1=&quot;1&quot; x2=&quot;0&quot; y2=&quot;0&quot;&gt;&lt;stop offset=&quot;0&quot; stop-color=&quot;#238636&quot;/&gt;&lt;stop offset=&quot;1&quot; stop-color=&quot;#56d364&quot;/&gt;&lt;/linearGradient&gt;
+            &lt;filter id=&quot;sh2&quot; x=&quot;-20%&quot; y=&quot;-20%&quot; width=&quot;140%&quot; height=&quot;150%&quot;&gt;&lt;feDropShadow dx=&quot;0&quot; dy=&quot;18&quot; stdDeviation=&quot;18&quot; flood-color=&quot;#000&quot; flood-opacity=&quot;.55&quot;/&gt;&lt;/filter&gt;
+            &lt;filter id=&quot;glow&quot; x=&quot;-50%&quot; y=&quot;-50%&quot; width=&quot;200%&quot; height=&quot;200%&quot;&gt;&lt;feGaussianBlur stdDeviation=&quot;14&quot;/&gt;&lt;/filter&gt;
+          &lt;/defs&gt;
+          &lt;ellipse cx=&quot;215&quot; cy=&quot;140&quot; rx=&quot;170&quot; ry=&quot;90&quot; fill=&quot;#3fb950&quot; opacity=&quot;.14&quot; filter=&quot;url(#glow)&quot;/&gt;
+          &lt;g filter=&quot;url(#sh2)&quot;&gt;&lt;rect x=&quot;20&quot; y=&quot;10&quot; width=&quot;390&quot; height=&quot;242&quot; rx=&quot;12&quot; fill=&quot;#0d1117&quot; stroke=&quot;#3fb950&quot; stroke-opacity=&quot;.6&quot;/&gt;&lt;/g&gt;
+          &lt;rect x=&quot;20&quot; y=&quot;10&quot; width=&quot;390&quot; height=&quot;30&quot; rx=&quot;12&quot; fill=&quot;#161b22&quot;/&gt;&lt;rect x=&quot;20&quot; y=&quot;28&quot; width=&quot;390&quot; height=&quot;12&quot; fill=&quot;#161b22&quot;/&gt;
+          &lt;circle cx=&quot;38&quot; cy=&quot;25&quot; r=&quot;4.5&quot; fill=&quot;#ff5f57&quot;/&gt;&lt;circle cx=&quot;53&quot; cy=&quot;25&quot; r=&quot;4.5&quot; fill=&quot;#febc2e&quot;/&gt;&lt;circle cx=&quot;68&quot; cy=&quot;25&quot; r=&quot;4.5&quot; fill=&quot;#28c840&quot;/&gt;
+          &lt;rect x=&quot;120&quot; y=&quot;17&quot; width=&quot;190&quot; height=&quot;16&quot; rx=&quot;8&quot; fill=&quot;#0d1117&quot; stroke=&quot;#30363d&quot;/&gt;
+          &lt;path d=&quot;M132 22.5 a3 3 0 0 1 6 0 v2 h-6Z M131 24.5 h8 v5.5 h-8Z&quot; fill=&quot;#56d364&quot;/&gt;
+          &lt;text x=&quot;145&quot; y=&quot;29&quot; font-family=&quot;Segoe UI,Helvetica,Arial,sans-serif&quot; font-size=&quot;9.5&quot; fill=&quot;#c9d1d9&quot;&gt;contoso.app&lt;/text&gt;
+          &lt;rect x=&quot;20&quot; y=&quot;40&quot; width=&quot;64&quot; height=&quot;212&quot; fill=&quot;#11161d&quot;/&gt;
+          &lt;rect x=&quot;32&quot; y=&quot;56&quot; width=&quot;40&quot; height=&quot;8&quot; rx=&quot;4&quot; fill=&quot;#3fb950&quot;/&gt;
+          &lt;rect x=&quot;32&quot; y=&quot;76&quot; width=&quot;34&quot; height=&quot;6&quot; rx=&quot;3&quot; fill=&quot;#30363d&quot;/&gt;&lt;rect x=&quot;32&quot; y=&quot;92&quot; width=&quot;38&quot; height=&quot;6&quot; rx=&quot;3&quot; fill=&quot;#30363d&quot;/&gt;&lt;rect x=&quot;32&quot; y=&quot;108&quot; width=&quot;30&quot; height=&quot;6&quot; rx=&quot;3&quot; fill=&quot;#30363d&quot;/&gt;&lt;rect x=&quot;32&quot; y=&quot;124&quot; width=&quot;36&quot; height=&quot;6&quot; rx=&quot;3&quot; fill=&quot;#30363d&quot;/&gt;
+          &lt;g font-family=&quot;Segoe UI,Helvetica,Arial,sans-serif&quot;&gt;
+            &lt;rect x=&quot;98&quot; y=&quot;54&quot; width=&quot;94&quot; height=&quot;50&quot; rx=&quot;8&quot; fill=&quot;#161b22&quot; stroke=&quot;#30363d&quot;/&gt;
+            &lt;text x=&quot;108&quot; y=&quot;72&quot; font-size=&quot;9&quot; fill=&quot;#8b949e&quot;&gt;Customers&lt;/text&gt;&lt;text x=&quot;108&quot; y=&quot;94&quot; font-size=&quot;18&quot; font-weight=&quot;700&quot; fill=&quot;#f0f6fc&quot;&gt;12.4K&lt;/text&gt;
+            &lt;rect x=&quot;202&quot; y=&quot;54&quot; width=&quot;94&quot; height=&quot;50&quot; rx=&quot;8&quot; fill=&quot;#161b22&quot; stroke=&quot;#30363d&quot;/&gt;
+            &lt;text x=&quot;212&quot; y=&quot;72&quot; font-size=&quot;9&quot; fill=&quot;#8b949e&quot;&gt;Growth&lt;/text&gt;&lt;text x=&quot;212&quot; y=&quot;94&quot; font-size=&quot;18&quot; font-weight=&quot;700&quot; fill=&quot;#56d364&quot;&gt;+24%&lt;/text&gt;
+            &lt;rect x=&quot;306&quot; y=&quot;54&quot; width=&quot;92&quot; height=&quot;50&quot; rx=&quot;8&quot; fill=&quot;#161b22&quot; stroke=&quot;#30363d&quot;/&gt;
+            &lt;text x=&quot;316&quot; y=&quot;72&quot; font-size=&quot;9&quot; fill=&quot;#8b949e&quot;&gt;Revenue&lt;/text&gt;&lt;text x=&quot;316&quot; y=&quot;94&quot; font-size=&quot;18&quot; font-weight=&quot;700&quot; fill=&quot;#f0f6fc&quot;&gt;$3.2M&lt;/text&gt;
+            &lt;rect x=&quot;98&quot; y=&quot;114&quot; width=&quot;300&quot; height=&quot;126&quot; rx=&quot;8&quot; fill=&quot;#161b22&quot; stroke=&quot;#30363d&quot;/&gt;
+            &lt;text x=&quot;110&quot; y=&quot;132&quot; font-size=&quot;9.5&quot; fill=&quot;#c9d1d9&quot; font-weight=&quot;600&quot;&gt;Opportunity by quarter&lt;/text&gt;
+          &lt;/g&gt;
+          &lt;g fill=&quot;url(#bar2)&quot;&gt;
+            &lt;rect x=&quot;114&quot; y=&quot;196&quot; width=&quot;22&quot; height=&quot;30&quot; rx=&quot;3&quot;/&gt;&lt;rect x=&quot;146&quot; y=&quot;184&quot; width=&quot;22&quot; height=&quot;42&quot; rx=&quot;3&quot;/&gt;&lt;rect x=&quot;178&quot; y=&quot;190&quot; width=&quot;22&quot; height=&quot;36&quot; rx=&quot;3&quot;/&gt;&lt;rect x=&quot;210&quot; y=&quot;172&quot; width=&quot;22&quot; height=&quot;54&quot; rx=&quot;3&quot;/&gt;&lt;rect x=&quot;242&quot; y=&quot;160&quot; width=&quot;22&quot; height=&quot;66&quot; rx=&quot;3&quot;/&gt;&lt;rect x=&quot;274&quot; y=&quot;164&quot; width=&quot;22&quot; height=&quot;62&quot; rx=&quot;3&quot;/&gt;&lt;rect x=&quot;306&quot; y=&quot;146&quot; width=&quot;22&quot; height=&quot;80&quot; rx=&quot;3&quot;/&gt;
+          &lt;/g&gt;
+          &lt;!-- live pill --&gt;
+          &lt;rect x=&quot;330&quot; y=&quot;17&quot; width=&quot;66&quot; height=&quot;16&quot; rx=&quot;8&quot; fill=&quot;#0f2a18&quot; stroke=&quot;#3fb950&quot; stroke-opacity=&quot;.7&quot;/&gt;
+          &lt;circle class=&quot;live&quot; cx=&quot;341&quot; cy=&quot;25&quot; r=&quot;3.5&quot; fill=&quot;#56d364&quot;/&gt;
+          &lt;text x=&quot;349&quot; y=&quot;28.5&quot; font-family=&quot;Segoe UI,Helvetica,Arial,sans-serif&quot; font-size=&quot;9&quot; font-weight=&quot;700&quot; fill=&quot;#56d364&quot;&gt;LIVE&lt;/text&gt;
+          &lt;!-- approval toast --&gt;
+          &lt;g transform=&quot;translate(250 196)&quot;&gt;
+            &lt;rect width=&quot;176&quot; height=&quot;58&quot; rx=&quot;10&quot; fill=&quot;#161b22&quot; stroke=&quot;#3fb950&quot; stroke-opacity=&quot;.55&quot;/&gt;
+            &lt;circle cx=&quot;22&quot; cy=&quot;29&quot; r=&quot;12&quot; fill=&quot;#238636&quot;/&gt;
+            &lt;path d=&quot;M16 29 l4.5 4.5 l8 -9&quot; stroke=&quot;#fff&quot; stroke-width=&quot;2.4&quot; fill=&quot;none&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;
+            &lt;text x=&quot;42&quot; y=&quot;25&quot; font-family=&quot;Segoe UI,Helvetica,Arial,sans-serif&quot; font-size=&quot;11&quot; font-weight=&quot;700&quot; fill=&quot;#f0f6fc&quot;&gt;Approved by people&lt;/text&gt;
+            &lt;text x=&quot;42&quot; y=&quot;41&quot; font-family=&quot;Segoe UI,Helvetica,Arial,sans-serif&quot; font-size=&quot;10&quot; fill=&quot;#8b949e&quot;&gt;Built and tested by AI agents&lt;/text&gt;
+          &lt;/g&gt;
+        &lt;/svg&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;cap&quot;&gt;&lt;span class=&quot;n&quot;&gt;03&lt;/span&gt;&lt;span class=&quot;t&quot;&gt;Ship it&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;capline&quot;&gt;Engineered software, signed off and shipped&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;section class=&quot;topics&quot; aria-label=&quot;Key topics&quot;&gt;
+    &lt;div class=&quot;topic&quot;&gt;
+      &lt;svg viewBox=&quot;0 0 24 24&quot; stroke=&quot;#f2cc60&quot;&gt;&lt;path d=&quot;M13 2 4 14h7l-1 8 9-12h-7Z&quot;/&gt;&lt;/svg&gt;
+      &lt;div&gt;&lt;b&gt;Live build&lt;/b&gt;&lt;span&gt;Idea to branded prototype in 20 minutes&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;topic&quot;&gt;
+      &lt;svg viewBox=&quot;0 0 24 24&quot; stroke=&quot;#d2a8ff&quot;&gt;&lt;path d=&quot;M5 21V4M5 4h11l-2 4 2 4H5&quot;/&gt;&lt;/svg&gt;
+      &lt;div&gt;&lt;b&gt;Iterate to yes&lt;/b&gt;&lt;span&gt;Prototype, feedback, adjust until everyone agrees&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;topic&quot;&gt;
+      &lt;svg viewBox=&quot;0 0 24 24&quot; stroke=&quot;#79c0ff&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;5&quot; r=&quot;2.5&quot;/&gt;&lt;circle cx=&quot;5&quot; cy=&quot;18&quot; r=&quot;2.5&quot;/&gt;&lt;circle cx=&quot;19&quot; cy=&quot;18&quot; r=&quot;2.5&quot;/&gt;&lt;path d=&quot;M12 7.5v4M12 11.5 6.5 16M12 11.5l5.5 4.5&quot;/&gt;&lt;/svg&gt;
+      &lt;div&gt;&lt;b&gt;An AI delivery team&lt;/b&gt;&lt;span&gt;Specialist agents take the idea to production&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;topic&quot;&gt;
+      &lt;svg viewBox=&quot;0 0 24 24&quot; stroke=&quot;#56d364&quot;&gt;&lt;path d=&quot;M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6Z&quot;/&gt;&lt;path d=&quot;m9 12 2 2 4-4&quot;/&gt;&lt;/svg&gt;
+      &lt;div&gt;&lt;b&gt;Humans approve&lt;/b&gt;&lt;span&gt;People sign off before anything ships&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;footer class=&quot;foot&quot;&gt;
+    &lt;div class=&quot;me&quot;&gt;&lt;b&gt;Emmanuel Knafo&lt;/b&gt;&lt;span&gt;Sr Cloud Solution Architect&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;claim&quot;&gt;Discover what is &lt;b&gt;worth building&lt;/b&gt;. Then &lt;b&gt;build it&lt;/b&gt;.&lt;/div&gt;
+  &lt;/footer&gt;
+
+&lt;/div&gt;
+&lt;/main&gt;
+&lt;script&gt;
+(function(){var s=document.getElementById(&#x27;stage&#x27;);function fit(){var k=Math.min(innerWidth/1600,innerHeight/900);s.style.transform=&#x27;scale(&#x27;+k+&#x27;)&#x27;;}addEventListener(&#x27;resize&#x27;,fit);fit();})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+  <aside class="notes"><ul>
+    <li>Let the poster land for a few seconds. Read the question aloud: what if a business idea became something people could click, then something we could ship?</li>
+    <li>One idea, three moments: <b>imagine if</b>, <b>click here</b>, <b>ship it</b>. That is the whole talk. Today you'll see the first two live; the third is the gated delivery system.</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 2 · ABOUT ME ============ -->
+<section class="slide" data-title="Presenter" aria-label="2 of 11: Presenter">
+  <div class="kicker">About the presenter</div>
+  <div class="about">
+    <div class="acard">
+      <div class="bd"></div>
+      <div class="ring"><span class="initials" aria-hidden="true">EK</span></div>
+      <div class="nm">Emmanuel Knafo</div>
+      <div class="rl">Sr Cloud Solution Architect</div>
+      <div class="rl2">Microsoft</div>
+      <a class="lnk" href="https://www.linkedin.com/in/emmanuelknafo/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.55V9h3.57v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>in/emmanuelknafo</a>
+    </div>
+    <div>
+      <h2 class="ab-hi">Hi <span class="wave" aria-hidden="true">👋</span>, I'm <span class="g2">Emmanuel</span></h2>
+      <p class="ab-tag">Sr Cloud Solution Architect · Microsoft: <span>creator of the bilingual AI-SDLC labs.</span></p>
+      <div class="ab-bio">
+        <p>I created the <a href="https://devopsabcs-engineering.github.io/ai-sdlc-labs/" target="_blank" rel="noopener">AI-SDLC bilingual labs</a>, with hands-on learning paths in <b>English and French</b>.</p>
+        <p>From <b>imagine if</b>, to <b>click here</b>, to <b>ship it</b>: an idea, a clickable experience and governed delivery.</p>
+        <p>Built on the original AI-SDLC code and presentation by <b>Calin Lupas</b>.</p>
+      </div>
+      <div class="tags"><span>GitHub Copilot</span><span>AI-SDLC</span><span>English</span><span>French</span></div>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li><b>~1 min.</b> Let me introduce myself quickly. I'm Emmanuel Knafo, Sr Cloud Solution Architect at Microsoft.</li>
+    <li>I created the bilingual AI-SDLC labs in English and French. Credit Calin Lupas for the original AI-SDLC code and presentation.</li>
+    <li>Today: from an idea to a clickable prototype in 20 minutes, and from there to software you can ship.</li>
+  </ul></aside>
+</section>
+
+
+<!-- ============ 2 · WHY ============ -->
+<section class="slide" data-title="Why" aria-label="3 of 11: Why">
+  <div class="kicker">Why</div>
+  <h2>Most ideas get lost somewhere between <span class="g1">the slide</span> and <span class="g2">the software</span>.</h2>
+  <div class="why">
+    <article class="card">
+      <svg class="ico" viewBox="0 0 24 24" stroke="#f2cc60"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+      <h3>Slides don't create belief</h3>
+      <p>People nod at a deck. They lean in when they can click through how their work could change.</p>
+    </article>
+    <article class="card">
+      <svg class="ico" viewBox="0 0 24 24" stroke="#d2a8ff"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <h3>Prototypes used to take weeks</h3>
+      <p>By the time a demo was ready, the meeting, the momentum and the budget window had moved on.</p>
+    </article>
+    <article class="card">
+      <svg class="ico" viewBox="0 0 24 24" stroke="#56d364"><path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6Z"/><path d="m9 12 2 2 4-4"/></svg>
+      <h3>A demo is not a product</h3>
+      <p>The jump from prototype to production is where rework, risk and governance live.</p>
+    </article>
+  </div>
+  <p class="quote">Show it before you build it. Then <em>build it right.</em></p>
+  <aside class="notes"><ul>
+    <li>Three gaps: belief, speed, and the hand-off from demo to real engineering.</li>
+    <li>GitHub Copilot now closes the first two in about 20 minutes. AI-SDLC closes the third, with people still making the calls.</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 3 · WHAT ============ -->
+<section class="slide" data-title="What" aria-label="4 of 11: What">
+  <div class="kicker">What</div>
+  <h2>Two moves, one repository.</h2>
+  <div class="what">
+    <article class="card a">
+      <div class="badge a">Discover · imagine if → click here</div>
+      <h3>The Art of the Possible</h3>
+      <p>Reusable GitHub Copilot skills research a business, frame the use case, and build a <b>branded, clickable executive showcase</b>, clearly labelling what is simulated.</p>
+      <div class="ask">Answers: <span>“Is this worth pursuing?”</span></div>
+    </article>
+    <div class="bridge"><svg viewBox="0 0 60 24"><path d="M2 12h50M44 4l10 8-10 8"/></svg><span>approved<br>idea</span></div>
+    <article class="card b">
+      <div class="badge b">Deliver · click here → ship it</div>
+      <h3>AI-SDLC</h3>
+      <p>An open-source GitHub Copilot plugin: an orchestrator and specialist AI agents take the idea through <b>spec, build, test and deploy</b>, with quality gates on every task.</p>
+      <div class="ask">Answers: <span>“How do we build it right?”</span></div>
+    </article>
+  </div>
+  <div class="band"><b>AI does the work. People make the decisions.</b><span>Every release is signed off by humans. Agents never approve their own work.</span></div>
+  <aside class="notes"><ul>
+    <li>Discover first: a showcase is cheap, fast and honest about what is simulated.</li>
+    <li>Say it plainly: “Live today you'll see the first two moments. ‘Ship it’ is the gated delivery system, not a deploy on this stage.”</li>
+    <li>Then deliver: the same idea becomes engineered, tested, reviewed software, gated by people.</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 4 · LIVE ============ -->
+<section class="slide" data-title="Live build" aria-label="5 of 11: Live build">
+  <div class="kicker live-k"><i></i>Live</div>
+  <h2>One prompt. One use case. <span class="g2">20 minutes.</span></h2>
+  <div class="live">
+    <div class="pcard">
+      <div class="fields">
+        <label>Company<input id="fCompany" type="text" value="Contoso" autocomplete="off" spellcheck="false"></label>
+        <label>Website<input id="fSite" type="text" value="" placeholder="None: fictional company" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <div class="prompt" id="prompt"></div>
+      <div class="row">
+        <button class="btn primary" id="copyBtn" type="button">Copy prompt</button>
+        <span class="hintline">GitHub Copilot · Autopilot · local repository with the plugin installed</span>
+      </div>
+    </div>
+    <div class="clock">
+      <div class="tlabel">Build clock</div>
+      <div class="digits" id="digits">00:00</div>
+      <div class="bar"><i id="tbar"></i></div>
+      <div class="target">Target <b>20:00</b></div>
+      <div class="row"><button class="btn" id="startBtn" type="button">Start</button><button class="btn ghost" id="resetBtn" type="button">Reset</button></div>
+      <ul class="outs">
+        <li>One researched business use case</li>
+        <li>A build-ready showcase brief</li>
+        <li>A branded, clickable executive showcase</li>
+        <li>Simulated vs. working, clearly labelled</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>Type a company (or ask the room for one), press <b>Copy prompt</b>, paste into GitHub Copilot with Autopilot on, then press <b>Start</b> (or T). When the run finishes, press <b>Stop</b> (or T again) to freeze the real build time for the reveal.</li>
+    <li>Leave the Website field empty to treat the company as fictional (no research, safest if the network is slow).</li>
+    <li>Say it out loud: “While we talk, Copilot is researching, writing and building. We'll come back in about 20 minutes.”</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 5 · DEMOS ============ -->
+<section class="slide" data-title="Demos" aria-label="6 of 11: Demos">
+  <div class="kicker">Demos</div>
+  <h2>From <span class="g1">“imagine if”</span> to <span class="g3">“click here”</span></h2>
+  <div class="morph">
+    <div class="screen" role="img" aria-label="A napkin sketch of a dashboard transforms into a clickable prototype">
+      <svg viewBox="0 0 430 262" aria-hidden="true">
+        <defs>
+          <filter id="dpencil"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/></filter>
+          <linearGradient id="dpaper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f2e7"/><stop offset="1" stop-color="#ebe3d2"/></linearGradient>
+          <linearGradient id="dbar" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8957e5"/><stop offset="1" stop-color="#d2a8ff"/></linearGradient>
+          <linearGradient id="dbtn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8957e5"/><stop offset="1" stop-color="#6e7bff"/></linearGradient>
+          <filter id="dsh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#000" flood-opacity=".55"/></filter>
+          <radialGradient id="dspark"><stop offset="0" stop-color="#d2a8ff" stop-opacity=".9"/><stop offset="1" stop-color="#58a6ff" stop-opacity="0"/></radialGradient>
+        </defs>
+
+        <!-- 01 the napkin sketch -->
+        <g class="sk">
+          <rect x="20" y="10" width="390" height="242" rx="6" fill="url(#dpaper)" filter="url(#dsh)"/>
+          <g filter="url(#dpencil)" fill="none" stroke="#3b3f46" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M34 26 L396 24 L398 240 L32 242 Z" stroke-opacity=".7"/>
+            <path d="M36 44 L396 43" stroke-opacity=".5"/>
+            <circle cx="48" cy="35" r="3"/><circle cx="60" cy="35" r="3"/>
+            <path d="M84 46 L85 240" stroke-opacity=".55"/>
+            <path d="M44 62 h28 M44 80 h22 M44 98 h26 M44 116 h18" stroke-opacity=".55"/>
+            <path d="M98 54 h94 v50 h-94 Z"/><path d="M202 54 h94 v50 h-94 Z"/><path d="M306 54 h92 v50 h-92 Z"/>
+            <path d="M110 84 l12 -10 l12 7 l14 -12" stroke-opacity=".7"/>
+            <path d="M98 114 h300 v126 h-300 Z"/>
+            <path d="M114 222 L150 192 L186 202 L222 170 L258 180 L294 150 L330 158" stroke-width="2.4"/>
+            <path d="M340 194 h48 v24 h-48 Z"/>
+            <path d="M300 176 q18 -24 40 -14" stroke="#c2410c" stroke-opacity=".8"/>
+          </g>
+          <text x="240" y="88" font-family="Segoe Print,Bradley Hand,Comic Sans MS,cursive" font-size="22" fill="#3b3f46">?</text>
+          <text x="344" y="88" font-family="Segoe Print,Bradley Hand,Comic Sans MS,cursive" font-size="22" fill="#3b3f46">$</text>
+          <text x="348" y="211" font-family="Segoe Print,Bradley Hand,Comic Sans MS,cursive" font-size="10" fill="#3b3f46">try it</text>
+          <g class="note"><g transform="rotate(8 360 40)"><rect x="318" y="-6" width="86" height="68" fill="#f2cc60"/>
+            <g fill="none" stroke="#5a4a12" stroke-width="2.2" stroke-linecap="round"><path d="M361 8 a12 12 0 0 0 -7 21 c2 2 3 4 3 6 h9 c0 -2 1 -4 3 -6 a12 12 0 0 0 -8 -21Z"/><path d="M357 41 h8"/><path d="M340 14 l-5 -3 M382 14 l5 -3"/></g></g></g>
+        </g>
+
+        <circle class="spark" cx="215" cy="131" r="120" fill="url(#dspark)"/>
+
+        <!-- 02 the prototype -->
+        <g class="pt">
+          <rect x="20" y="10" width="390" height="242" rx="10" fill="#0d1117" stroke="#a371f7" stroke-opacity=".6" filter="url(#dsh)"/>
+          <rect x="20" y="10" width="390" height="30" rx="10" fill="#161b22"/><rect x="20" y="28" width="390" height="12" fill="#161b22"/>
+          <circle cx="38" cy="25" r="4.5" fill="#ff5f57"/><circle cx="53" cy="25" r="4.5" fill="#febc2e"/><circle cx="68" cy="25" r="4.5" fill="#28c840"/>
+          <rect x="140" y="18" width="150" height="14" rx="7" fill="#0d1117"/>
+          <rect x="20" y="40" width="64" height="212" fill="#11161d"/>
+          <rect x="32" y="56" width="40" height="8" rx="4" fill="#a371f7"/>
+          <rect x="32" y="76" width="34" height="6" rx="3" fill="#30363d"/><rect x="32" y="92" width="38" height="6" rx="3" fill="#30363d"/><rect x="32" y="108" width="30" height="6" rx="3" fill="#30363d"/>
+          <g font-family="Segoe UI,Helvetica,Arial,sans-serif">
+            <rect x="98" y="54" width="94" height="50" rx="8" fill="#161b22" stroke="#30363d"/><text x="108" y="72" font-size="9" fill="#8b949e">Customers</text><text x="108" y="94" font-size="18" font-weight="700" fill="#f0f6fc">12.4K</text>
+            <rect x="202" y="54" width="94" height="50" rx="8" fill="#161b22" stroke="#30363d"/><text x="212" y="72" font-size="9" fill="#8b949e">Growth</text><text x="212" y="94" font-size="18" font-weight="700" fill="#56d364">+24%</text>
+            <rect x="306" y="54" width="92" height="50" rx="8" fill="#161b22" stroke="#30363d"/><text x="316" y="72" font-size="9" fill="#8b949e">Revenue</text><text x="316" y="94" font-size="18" font-weight="700" fill="#f0f6fc">$3.2M</text>
+            <rect x="98" y="114" width="300" height="126" rx="8" fill="#161b22" stroke="#30363d"/><text x="110" y="132" font-size="9.5" fill="#c9d1d9" font-weight="600">Opportunity by quarter</text>
+          </g>
+          <g fill="url(#dbar)">
+            <rect x="114" y="196" width="22" height="30" rx="3"/><rect x="146" y="184" width="22" height="42" rx="3"/><rect x="178" y="190" width="22" height="36" rx="3"/><rect x="210" y="172" width="22" height="54" rx="3"/><rect x="242" y="160" width="22" height="66" rx="3"/><rect x="274" y="164" width="22" height="62" rx="3"/><rect x="306" y="146" width="22" height="80" rx="3"/>
+          </g>
+          <rect x="340" y="194" width="48" height="24" rx="6" fill="url(#dbtn)"/>
+          <text x="364" y="210" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">Try it</text>
+          <circle class="drip" cx="372" cy="212" r="10" fill="none" stroke="#d2a8ff" stroke-width="2"/>
+          <path class="cursor" d="M370 208 l0 24 l6 -6 l4 9 l4 -2 l-4 -9 l8 0 Z" fill="#fff" stroke="#0d1117" stroke-width="1.4" stroke-linejoin="round"/>
+        </g>
+      </svg>
+    </div>
+    <div>
+      <div class="caps">
+        <div class="cap c1"><span class="n">01 · THE IDEA</span><b>Imagine if…</b><p>A business idea, sketched on a napkin.</p></div>
+        <div class="cap c2"><span class="n">02 · THE EXPERIENCE</span><b>Click here.</b><p>The same idea as a branded prototype leaders can touch.</p></div>
+      </div>
+      <div class="steps" aria-hidden="true"><i></i><i></i></div>
+    </div>
+  </div>
+  <div class="golive"><span class="pill"><i></i>LIVE</span><span>Let's see what we can do.</span><em>A few showcases built with GitHub Copilot</em></div>
+  <aside class="notes"><ul>
+    <li>Let the animation play once: the napkin sketch becomes the clickable prototype.</li>
+    <li>Then switch to the browser and open a few showcases built with GitHub Copilot. Point out what is real (the experience, the story) and what is simulated (data, integrations).</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 6 · REVEAL ============ -->
+<section class="slide" data-title="The reveal" aria-label="7 of 11: The reveal">
+  <div class="kicker">The reveal</div>
+  <h2>Let's see what <span class="g3">GitHub Copilot</span> built.</h2>
+  <div class="reveal">
+    <ul class="checks" id="checks" aria-label="Showcase checklist">
+      <li class="check" role="checkbox" aria-checked="true" tabindex="0"><span class="box">✓</span>Use case grounded in public research</li>
+      <li class="check" role="checkbox" aria-checked="true" tabindex="0"><span class="box">✓</span>Showcase brief written and followed</li>
+      <li class="check" role="checkbox" aria-checked="true" tabindex="0"><span class="box">✓</span>Brand-aligned, clickable executive showcase</li>
+      <li class="check" role="checkbox" aria-checked="true" tabindex="0"><span class="box">✓</span>End-to-end story a leader can click through</li>
+      <li class="check" role="checkbox" aria-checked="true" tabindex="0"><span class="box">✓</span>Simulated vs. working clearly labelled</li>
+      <li class="check" role="checkbox" aria-checked="true" tabindex="0"><span class="box">✓</span>Opens in any browser, no build step</li>
+    </ul>
+    <div class="verdict-card">
+      <div class="tlabel">Verdict</div>
+      <div class="vbig" id="vbig">READY</div>
+      <div class="verdicts">
+        <button class="verdict r" type="button" aria-pressed="true" data-v="READY">Ready</button>
+        <button class="verdict p" type="button" aria-pressed="false" data-v="PARTIAL">Partial</button>
+        <button class="verdict b" type="button" aria-pressed="false" data-v="BLOCKED">Blocked</button>
+      </div>
+      <div class="built"><span>Built in</span><b id="builtIn">~20 min</b></div>
+      <p class="next">Next: hand the approved idea to <b>AI-SDLC</b> to spec, build, test and ship it.</p>
+    </div>
+  </div>
+  <aside class="notes"><ul>
+    <li>Switch to GitHub Copilot, open the showcase folder, and open the showcase in a browser. Click through the story.</li>
+    <li>If the run is still finishing, open a showcase built earlier and come back to the live one at the end. Say so out loud, and give the real build time.</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 7 · POSTER v0.1 ============ -->
+<section class="slide poster" data-title="The AI team behind “Ship It”" aria-label="8 of 11: The AI team">
+  <iframe title="Poster: GitHub Copilot plus AI-SDLC lifecycle, agents and skills" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure&quot; content=&quot;Made with AI&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;From “Imagine If” to “Ship It” · GitHub Copilot + AI-SDLC&lt;/title&gt;
+&lt;style&gt;
+:root{
+  --bg:#0d1117; --bg2:#010409; --surface:#161b22; --surface2:#1c2129; --border:#30363d; --border2:#21262d;
+  --text:#e6edf3; --muted:#8b949e; --dim:#6e7681;
+  --green:#3fb950; --green2:#56d364; --purple:#a371f7; --purple2:#d2a8ff; --blue:#58a6ff; --gold:#e3b341; --gold2:#f0c35a;
+  --sans:&quot;Mona Sans&quot;,&quot;Hubot Sans&quot;,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,&quot;Noto Sans&quot;,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,&quot;SF Mono&quot;,Menlo,Consolas,&quot;Liberation Mono&quot;,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg2);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body{display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage{width:1600px;height:900px;position:relative;flex:none;transform-origin:center center;
+  background:
+    radial-gradient(900px 520px at 8% -10%, rgba(163,113,247,.22), transparent 60%),
+    radial-gradient(800px 500px at 100% 0%, rgba(63,185,80,.14), transparent 60%),
+    radial-gradient(700px 400px at 70% 110%, rgba(88,166,255,.10), transparent 60%),
+    var(--bg);
+  overflow:hidden;border-radius:6px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.stage::before{content:&quot;&quot;;position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(240,246,252,.07) 1px, transparent 1px);background-size:24px 24px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.35) 55%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.35) 55%,transparent 100%)}
+.wrap{position:absolute;inset:0;padding:40px 56px 34px;display:flex;flex-direction:column}
+
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;height:34px}
+.badges{display:flex;gap:10px}
+.badge{font-family:var(--mono);font-size:12.5px;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:5px 12px;background:rgba(22,27,34,.6)}
+.badge b{color:var(--green2);font-weight:600}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1fr 520px;gap:56px;margin-top:30px;align-items:end}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--purple2);display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:&quot;&quot;;width:28px;height:1px;background:var(--purple)}
+h1{font-size:72px;line-height:.98;letter-spacing:-.035em;font-weight:800;margin-top:14px}
+h1 .q{color:var(--muted);font-weight:700}
+h1 .ship{background:linear-gradient(92deg,var(--purple2) 0%,var(--blue) 45%,var(--green2) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin-top:16px;font-size:26px;font-weight:600;letter-spacing:-.01em;color:var(--text)}
+.sub span{color:var(--dim);font-weight:400;margin:0 8px}
+.tag{margin-top:8px;font-size:18px;color:var(--muted);line-height:1.45;max-width:760px}
+
+.hook{border:1px solid var(--border);border-radius:14px;background:linear-gradient(180deg,rgba(28,33,41,.85),rgba(13,17,23,.85));padding:22px 24px;position:relative;overflow:hidden}
+.hook::after{content:&quot;&quot;;position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--purple),var(--green))}
+.hook .k{font-family:var(--mono);font-size:12px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+.hook p{font-size:21px;line-height:1.35;font-weight:600;letter-spacing:-.01em;margin-top:8px}
+.hook p em{font-style:normal;color:var(--green2)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:18px;border-top:1px solid var(--border2);padding-top:14px}
+.stat{padding-right:10px}
+.stat+.stat{padding-left:14px;border-left:1px solid var(--border2)}
+.stat .n{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.stat .n small{font-size:15px;font-weight:600;color:var(--muted);margin-left:2px}
+.stat .l{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.3}
+.stat:nth-child(1) .n{color:var(--purple2)}
+.stat:nth-child(2) .n{color:var(--blue)}
+.stat:nth-child(3) .n{color:var(--green2)}
+.stat:nth-child(4) .n{color:var(--gold2)}
+
+/* board */
+.board{margin-top:30px;flex:1;display:flex;flex-direction:column;min-height:0}
+.acts{display:grid;grid-template-columns:var(--cols);column-gap:12px;margin-bottom:10px}
+.act{font-family:var(--mono);font-size:12px;letter-spacing:.06em;padding:0 2px 8px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid}
+.act b{font-weight:600;text-transform:uppercase;letter-spacing:.12em}
+.act i{font-style:normal;color:var(--muted);letter-spacing:0}
+.act.a1{grid-column:1 / 3;border-color:rgba(163,113,247,.55);color:var(--purple2)}
+.act.a2{grid-column:3 / 8;border-color:rgba(63,185,80,.55);color:var(--green2)}
+
+.flow{position:relative;display:grid;grid-template-columns:var(--cols);column-gap:12px;flex:1;min-height:0}
+.board{--cols:.9fr 2.3fr .95fr .95fr 1.3fr 92px .9fr}
+.rail{position:absolute;left:0;right:0;top:27px;height:2px;background:linear-gradient(90deg,var(--purple) 0%,var(--blue) 45%,var(--green) 80%,var(--gold) 88%,var(--green) 100%);opacity:.55;z-index:0}
+.pulse{position:absolute;top:22px;width:120px;height:12px;border-radius:12px;background:radial-gradient(closest-side,rgba(255,255,255,.85),rgba(210,168,255,.35) 45%,transparent);filter:blur(1px);z-index:1;animation:run 7s cubic-bezier(.6,.05,.4,.95) infinite}
+@keyframes run{0%{left:-120px;opacity:0}8%{opacity:1}90%{opacity:1}100%{left:100%;opacity:0}}
+@media (prefers-reduced-motion:reduce){.pulse{display:none}}
+
+.col{position:relative;z-index:2;display:flex;flex-direction:column;min-width:0}
+.node{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--border);box-shadow:0 0 0 6px var(--bg)}
+.node svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.c1 .node,.c2 .node{color:var(--purple2);border-color:rgba(163,113,247,.5)}
+.c3 .node,.c4 .node,.c5 .node,.c7 .node{color:var(--green2);border-color:rgba(63,185,80,.45)}
+.step{font-family:var(--mono);font-size:11.5px;color:var(--dim);margin-top:12px}
+.col h3{font-size:19px;font-weight:700;letter-spacing:-.01em;margin-top:2px;white-space:nowrap}
+.who{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.35;min-height:34px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;align-content:flex-start}
+.chip{font-family:var(--mono);font-size:11.5px;line-height:1;padding:6px 8px;border-radius:6px;background:var(--surface);border:1px solid var(--border);color:var(--text);white-space:nowrap}
+.chip .p{color:var(--dim)}
+.chip.v{color:var(--muted);border-style:dashed}
+.c1 .chip,.c2 .chip{border-color:rgba(163,113,247,.32)}
+.c2 .chip.star{border-color:rgba(210,168,255,.8);background:rgba(163,113,247,.14)}
+
+.gate{align-items:center;text-align:center}
+.gate .node{border-radius:50%;color:var(--gold2);border-color:rgba(227,179,65,.75);background:radial-gradient(circle,rgba(227,179,65,.18),var(--surface) 70%);box-shadow:0 0 0 6px var(--bg),0 0 28px rgba(227,179,65,.35)}
+.gate h3{font-size:15px;color:var(--gold2);white-space:normal;line-height:1.15}
+.gate .who{font-size:11.5px;min-height:0}
+.gate .lock{margin-top:10px;font-family:var(--mono);font-size:10.5px;color:var(--gold);border:1px dashed rgba(227,179,65,.6);border-radius:6px;padding:6px 6px;line-height:1.3}
+
+.found{margin-top:14px;border:1px solid var(--border);border-radius:12px;background:rgba(22,27,34,.7);padding:12px 16px;display:flex;align-items:center;gap:18px}
+.found .t{flex:none;display:flex;align-items:center;gap:12px;padding-right:18px;border-right:1px solid var(--border2)}
+.found .t svg{width:22px;height:22px;fill:none;stroke:var(--blue);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.found .t b{display:block;font-size:14.5px}
+.found .t span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.found .chips{margin-top:0}
+.found .chip{border-color:rgba(88,166,255,.35)}
+
+/* footer */
+.foot{display:flex;align-items:flex-end;justify-content:space-between;margin-top:18px}
+.me b{font-size:17px;font-weight:700;display:block}
+.me span{font-size:13.5px;color:var(--muted)}
+.cta{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:13px;color:var(--muted)}
+.cta code{color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:7px 11px;font-family:var(--mono)}
+.cta code .d{color:var(--green2)}
+
+@media print{
+  @page{size:16in 9in;margin:0}
+  html,body{background:var(--bg)}
+  body{display:block}
+  .stage{transform:none!important;width:16in;height:9in;border-radius:0;box-shadow:none;zoom:1}
+  .pulse{display:none}
+}
+@media (prefers-color-scheme:light){html,body{background:#e9ecef}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;main class=&quot;stage&quot; id=&quot;stage&quot; aria-label=&quot;Poster: From Imagine If to Ship It — GitHub Copilot plus AI-SDLC&quot;&gt;
+&lt;div class=&quot;wrap&quot;&gt;
+
+  &lt;header class=&quot;top&quot;&gt;
+    &lt;div&gt;&lt;/div&gt;
+    &lt;div class=&quot;badges&quot;&gt;
+      &lt;span class=&quot;badge&quot;&gt;Agentic software delivery&lt;/span&gt;
+      &lt;span class=&quot;badge&quot;&gt;&lt;b&gt;●&lt;/b&gt; Open source · Apache-2.0&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/header&gt;
+
+  &lt;section class=&quot;hero&quot;&gt;
+    &lt;div&gt;
+      &lt;div class=&quot;eyebrow&quot;&gt;The Art of the Possible&lt;/div&gt;
+      &lt;h1&gt;&lt;span class=&quot;q&quot;&gt;From&lt;/span&gt; “Imagine If”&lt;br&gt;&lt;span class=&quot;q&quot;&gt;to&lt;/span&gt; &lt;span class=&quot;ship&quot;&gt;“Ship It”&lt;/span&gt;&lt;/h1&gt;
+      &lt;div class=&quot;sub&quot;&gt;GitHub Copilot &lt;span&gt;+&lt;/span&gt; AI-SDLC&lt;/div&gt;
+      &lt;p class=&quot;tag&quot;&gt;Turn a business idea into a working prototype, then into engineered software, with an AI team that does the work and people who make the decisions.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;aside class=&quot;hook&quot;&gt;
+      &lt;div class=&quot;k&quot;&gt;// the question&lt;/div&gt;
+      &lt;p&gt;What if your next big idea was a &lt;em&gt;working experience&lt;/em&gt; before the meeting ended?&lt;/p&gt;
+      &lt;div class=&quot;stats&quot;&gt;
+        &lt;div class=&quot;stat&quot;&gt;&lt;div class=&quot;n&quot;&gt;20&lt;small&gt;min&lt;/small&gt;&lt;/div&gt;&lt;div class=&quot;l&quot;&gt;Idea to executive prototype&lt;/div&gt;&lt;/div&gt;
+        &lt;div class=&quot;stat&quot;&gt;&lt;div class=&quot;n&quot;&gt;11&lt;/div&gt;&lt;div class=&quot;l&quot;&gt;Specialist AI agents&lt;/div&gt;&lt;/div&gt;
+        &lt;div class=&quot;stat&quot;&gt;&lt;div class=&quot;n&quot;&gt;21&lt;/div&gt;&lt;div class=&quot;l&quot;&gt;Reusable skills&lt;/div&gt;&lt;/div&gt;
+        &lt;div class=&quot;stat&quot;&gt;&lt;div class=&quot;n&quot;&gt;1&lt;/div&gt;&lt;div class=&quot;l&quot;&gt;Human sign-off before deploy&lt;/div&gt;&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/aside&gt;
+  &lt;/section&gt;
+
+  &lt;section class=&quot;board&quot; aria-label=&quot;The lifecycle, agents and skills&quot;&gt;
+    &lt;div class=&quot;acts&quot;&gt;
+      &lt;div class=&quot;act a1&quot;&gt;&lt;b&gt;Discover&lt;/b&gt;&lt;i&gt;imagine if → click here&lt;/i&gt;&lt;/div&gt;
+      &lt;div class=&quot;act a2&quot;&gt;&lt;b&gt;Deliver&lt;/b&gt;&lt;i&gt;click here → ship it&lt;/i&gt;&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;flow&quot;&gt;
+      &lt;div class=&quot;rail&quot;&gt;&lt;/div&gt;&lt;div class=&quot;pulse&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+
+      &lt;div class=&quot;col c1&quot;&gt;
+        &lt;div class=&quot;node&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M9 18h6M10 21h4&quot;/&gt;&lt;path d=&quot;M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
+        &lt;div class=&quot;step&quot;&gt;01&lt;/div&gt;&lt;h3&gt;Ideate&lt;/h3&gt;
+        &lt;div class=&quot;who&quot;&gt;Web research turns a company into use cases&lt;/div&gt;
+        &lt;div class=&quot;chips&quot;&gt;&lt;span class=&quot;chip&quot;&gt;&lt;span class=&quot;p&quot;&gt;ait-&lt;/span&gt;idea&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;col c2&quot;&gt;
+        &lt;div class=&quot;node&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot;&gt;&lt;rect x=&quot;3&quot; y=&quot;4&quot; width=&quot;18&quot; height=&quot;13&quot; rx=&quot;2&quot;/&gt;&lt;path d=&quot;M8 21h8M12 17v4&quot;/&gt;&lt;path d=&quot;m13 9 4 1.6-1.7.7-.7 1.7Z&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
+        &lt;div class=&quot;step&quot;&gt;02&lt;/div&gt;&lt;h3&gt;Design &amp;amp; prototype&lt;/h3&gt;
+        &lt;div class=&quot;who&quot;&gt;Product Designer · clickable, branded, static HTML&lt;/div&gt;
+        &lt;div class=&quot;chips&quot;&gt;
+          &lt;span class=&quot;chip star&quot;&gt;&lt;span class=&quot;p&quot;&gt;ait-&lt;/span&gt;product-showcase&lt;/span&gt;
+          &lt;span class=&quot;chip&quot;&gt;&lt;span class=&quot;p&quot;&gt;ait-&lt;/span&gt;product-design&lt;/span&gt;
+          &lt;span class=&quot;chip&quot;&gt;&lt;span class=&quot;p&quot;&gt;ait-&lt;/span&gt;product-prototype&lt;/span&gt;
+          &lt;span class=&quot;chip&quot;&gt;&lt;span class=&quot;p&quot;&gt;ait-&lt;/span&gt;wireframe-to-frontend&lt;/span&gt;
+          &lt;span class=&quot;chip&quot;&gt;&lt;span class=&quot;p&quot;&gt;ait-&lt;/span&gt;prototype-testing&lt;/span&gt;
+          &lt;span class=&quot;chip v&quot;&gt;frontend-design&lt;/span&gt;
+          &lt;span class=&quot;chip v&quot;&gt;theme-factory&lt;/span&gt;
+          &lt;span class=&quot;chip v&quot;&gt;web-artifacts-builder&lt;/span&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;col c3&quot;&gt;
+        &lt;div class=&quot;node&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z&quot;/&gt;&lt;path d=&quot;M14 3v5h5M9 13h6M9 17h4&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
+        &lt;div class=&quot;step&quot;&gt;03&lt;/div&gt;&lt;h3&gt;Specify&lt;/h3&gt;
+        &lt;div class=&quot;who&quot;&gt;Product Owner · Architect&lt;br&gt;PRD, contracts, criteria&lt;/div&gt;
+        &lt;div class=&quot;chips&quot;&gt;&lt;span class=&quot;chip&quot;&gt;&lt;span class=&quot;p&quot;&gt;ait-&lt;/span&gt;tech-specs&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;col c4&quot;&gt;
+        &lt;div class=&quot;node&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
+        &lt;div class=&quot;step&quot;&gt;04&lt;/div&gt;&lt;h3&gt;Build&lt;/h3&gt;
+        &lt;div class=&quot;who&quot;&gt;Backend Dev · Frontend Dev&lt;br&gt;task by task, tested&lt;/div&gt;
+        &lt;div class=&quot;chips&quot;&gt;&lt;span class=&quot;chip&quot;&gt;&lt;span class=&quot;p&quot;&gt;ait-&lt;/span&gt;implementation&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;col c5&quot;&gt;
+        &lt;div class=&quot;node&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6Z&quot;/&gt;&lt;path d=&quot;m9 12 2 2 4-4&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
+        &lt;div class=&quot;step&quot;&gt;05&lt;/div&gt;&lt;h3&gt;Test &amp;amp; secure&lt;/h3&gt;
+        &lt;div class=&quot;who&quot;&gt;QA · Code Reviewer · Security &amp;amp; RAI&lt;/div&gt;
+        &lt;div class=&quot;chips&quot;&gt;
+          &lt;span class=&quot;chip&quot;&gt;&lt;span class=&quot;p&quot;&gt;ait-&lt;/span&gt;qa-validation&lt;/span&gt;
+          &lt;span class=&quot;chip&quot;&gt;&lt;span class=&quot;p&quot;&gt;ait-&lt;/span&gt;review-critic&lt;/span&gt;
+          &lt;span class=&quot;chip&quot;&gt;&lt;span class=&quot;p&quot;&gt;ait-&lt;/span&gt;security&lt;/span&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;col gate&quot;&gt;
+        &lt;div class=&quot;node&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;8&quot; r=&quot;3.2&quot;/&gt;&lt;path d=&quot;M5.5 20a6.5 6.5 0 0 1 13 0&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
+        &lt;div class=&quot;step&quot;&gt;06&lt;/div&gt;&lt;h3&gt;Human &lt;span style=&quot;white-space:nowrap&quot;&gt;sign-off&lt;/span&gt;&lt;/h3&gt;
+        &lt;div class=&quot;who&quot;&gt;PO · Security · Tech Lead&lt;/div&gt;
+        &lt;div class=&quot;lock&quot;&gt;agents never self-approve&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;col c7&quot;&gt;
+        &lt;div class=&quot;node&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M5 19c1-3 2.5-4.5 4-5M14.5 4.5C18 3 21 3 21 3s0 3-1.5 6.5L13 16l-5-5Z&quot;/&gt;&lt;path d=&quot;M8 11 5 10l2-3h4M13 16l1 3 3-2v-4&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
+        &lt;div class=&quot;step&quot;&gt;07&lt;/div&gt;&lt;h3&gt;Deploy&lt;/h3&gt;
+        &lt;div class=&quot;who&quot;&gt;DevOps · release &amp;amp; rollback&lt;/div&gt;
+        &lt;div class=&quot;chips&quot;&gt;&lt;span class=&quot;chip&quot;&gt;&lt;span class=&quot;p&quot;&gt;ait-&lt;/span&gt;deploy&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;found&quot;&gt;
+      &lt;div class=&quot;t&quot;&gt;
+        &lt;svg viewBox=&quot;0 0 24 24&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;3&quot;/&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;8.5&quot; stroke-dasharray=&quot;3 3&quot;/&gt;&lt;path d=&quot;M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3&quot;/&gt;&lt;/svg&gt;
+        &lt;div&gt;&lt;b&gt;Orchestrator + Scribe&lt;/b&gt;&lt;span&gt;One team · quality gates on every task · resumable · audited&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;chips&quot;&gt;
+        &lt;span class=&quot;chip&quot;&gt;&lt;span class=&quot;p&quot;&gt;ait-&lt;/span&gt;sdlc-orchestrate&lt;/span&gt;
+        &lt;span class=&quot;chip&quot;&gt;&lt;span class=&quot;p&quot;&gt;ait-&lt;/span&gt;conventions&lt;/span&gt;
+        &lt;span class=&quot;chip&quot;&gt;&lt;span class=&quot;p&quot;&gt;ait-&lt;/span&gt;quality-gates&lt;/span&gt;
+        &lt;span class=&quot;chip&quot;&gt;&lt;span class=&quot;p&quot;&gt;ait-&lt;/span&gt;artifact-layout&lt;/span&gt;
+        &lt;span class=&quot;chip&quot;&gt;&lt;span class=&quot;p&quot;&gt;ait-&lt;/span&gt;contract-mode&lt;/span&gt;
+        &lt;span class=&quot;chip&quot;&gt;&lt;span class=&quot;p&quot;&gt;ait-&lt;/span&gt;init&lt;/span&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;footer class=&quot;foot&quot;&gt;
+    &lt;div class=&quot;me&quot;&gt;&lt;b&gt;Emmanuel Knafo&lt;/b&gt;&lt;span&gt;Sr Cloud Solution Architect&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;cta&quot;&gt;Try it &lt;code&gt;&lt;span class=&quot;d&quot;&gt;$&lt;/span&gt; copilot plugin install ai-team-sdlc@ai-team-sdlc&lt;/code&gt;&lt;/div&gt;
+  &lt;/footer&gt;
+
+&lt;/div&gt;
+&lt;/main&gt;
+&lt;script&gt;
+(function(){
+  var s=document.getElementById(&#x27;stage&#x27;);
+  function fit(){var k=Math.min(window.innerWidth/1600,window.innerHeight/900);s.style.transform=&#x27;scale(&#x27;+k+&#x27;)&#x27;;}
+  window.addEventListener(&#x27;resize&#x27;,fit);fit();
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+  <aside class="notes"><ul>
+    <li>Open with: “This is the team that does the ‘Ship it’ part.”</li>
+    <li>This is the delivery half. One orchestrator, specialist agents, 21 reusable skills.</li>
+    <li>Point to the gold gate: people sign off before anything ships.</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 8 · RECAP ============ -->
+<section class="slide" data-title="Recap: two loops" aria-label="9 of 11: Recap">
+  <div class="kicker">Quick recap</div>
+  <h2 class="h2s">Iterate until everyone agrees. <span class="g2">Then ship it.</span></h2>
+  <svg class="loops" id="loops" viewBox="0 0 1408 450" role="img" aria-labelledby="loopsT loopsD"><title id="loopsT">Two loops: discover, then deliver</title><desc id="loopsD">An idea becomes a prototype. Conversations, meetings, feedback and adjustments repeat until everyone agrees. Then the delivery loop specs, builds and tests, people approve, and it ships, release after release.</desc><defs><filter id="lpGlow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle class="lp-fill l" cx="500" cy="235" r="170"/><circle class="lp-fill r" cx="1030" cy="235" r="170"/><circle class="lp-track l" cx="500" cy="235" r="170"/><circle class="lp-track r" cx="1030" cy="235" r="170"/><path class="lp-chev l" d="M354.1 136.4L366.0 130.2L363.8 143.5"/><path class="lp-chev l" d="M548.7 65.8L558.2 75.2L545.0 77.2"/><path class="lp-chev l" d="M560.1 400.5L546.8 398.5L556.4 389.1"/><path class="lp-chev l" d="M361.1 343.3L358.9 330.1L370.8 336.3"/><path class="lp-chev r" d="M1024.0 59.0L1036.0 65.0L1024.0 71.0"/><path class="lp-chev r" d="M1185.4 317.8L1174.2 325.2L1175.0 311.8"/><path class="lp-chev r" d="M880.6 328.2L879.8 314.8L891.0 322.2"/><path class="entry" d="M198 235H318M311 228l8 7-8 7"/><path class="bridge" d="M670 235H735M795 235H860"/><g class="imag st" data-k="im"><circle cx="150" cy="235" r="46"/><g transform="translate(132 217) scale(1.5)"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></g><text class="il" x="150" y="312" text-anchor="middle">Imagine if</text><text class="is" x="150" y="336" text-anchor="middle">A business idea</text></g><g class="gate st" data-k="gate"><circle cx="765" cy="235" r="30"/><text class="gq" id="lpGq" x="765" y="245" text-anchor="middle">?</text><text class="gl" id="lpGl" x="765" y="292" text-anchor="middle">Everyone agrees?</text><text class="nyet" id="lpNy" x="765" y="190" text-anchor="middle">Not yet: adjust</text></g><g class="st l" data-k="p"><circle cx="330.0" cy="235.0" r="8"/><text x="316.0" y="214.0" text-anchor="end">Prototype</text></g><g class="st l" data-k="c"><circle cx="447.5" cy="73.3" r="8"/><text x="447.5" y="49.0" text-anchor="middle">Conversations</text></g><g class="st l" data-k="m"><circle cx="637.5" cy="135.1" r="8"/><text x="656.0" y="128.0" text-anchor="start">Meetings</text></g><g class="st l" data-k="f"><circle cx="637.5" cy="334.9" r="8"/><text x="656.0" y="356.0" text-anchor="start">Feedback</text></g><g class="st l" data-k="a"><circle cx="447.5" cy="396.7" r="8"/><text x="447.5" y="434.0" text-anchor="middle">Adjust</text></g><g class="st r" data-k="s"><circle cx="945.0" cy="87.8" r="8"/><text x="945.0" y="64.0" text-anchor="middle">Spec</text></g><g class="st r" data-k="b"><circle cx="1115.0" cy="87.8" r="8"/><text x="1115.0" y="64.0" text-anchor="middle">Build</text></g><g class="st r" data-k="t"><circle cx="1200.0" cy="235.0" r="8"/><text x="1220.0" y="241.0" text-anchor="start">Test</text></g><g class="st au" data-k="ap"><circle cx="1115.0" cy="382.2" r="8"/><text x="1115.0" y="420.0" text-anchor="middle">People approve</text></g><g class="st r sh" data-k="sh"><circle cx="945.0" cy="382.2" r="10"/><text x="945.0" y="420.0" text-anchor="middle">Ship</text></g><circle class="ping" id="lpPing" cx="945.0" cy="382.2" r="12"/><text class="lk" x="500" y="182" text-anchor="middle">DISCOVER LOOP</text><text class="lb p" x="500" y="236" text-anchor="middle">Click here</text><g class="chip"><rect x="395" y="258" width="210" height="34" rx="17"/><text id="lpVer" x="500" y="281" text-anchor="middle">Prototype v1</text></g><text class="ls" x="500" y="322" text-anchor="middle">with GitHub Copilot</text><text class="lk" x="1030" y="182" text-anchor="middle">DELIVERY LOOP</text><text class="lb g" x="1030" y="236" text-anchor="middle">Ship it</text><g class="chip"><rect x="925" y="258" width="210" height="34" rx="17"/><text id="lpRel" x="1030" y="281" text-anchor="middle">Waiting for a yes</text></g><text class="ls" x="1030" y="322" text-anchor="middle">with AI-SDLC agents</text><g id="lpTrail"><circle class="lp-tr" r="7.5" cx="150" cy="235"/><circle class="lp-tr" r="6.6" cx="150" cy="235"/><circle class="lp-tr" r="5.7" cx="150" cy="235"/><circle class="lp-tr" r="4.8" cx="150" cy="235"/><circle class="lp-tr" r="3.9" cx="150" cy="235"/><circle class="lp-tr" r="3.0" cx="150" cy="235"/><circle class="lp-tr" r="2.1" cx="150" cy="235"/></g><circle id="lpDot" r="9" cx="150" cy="235" filter="url(#lpGlow)"/></svg>
+  <p class="quote center qs">Turn <em class="y">“What could we do?”</em> into <em>“Is this worth pursuing?”</em><br>Then into <em class="gr">software you can ship.</em></p>
+  <aside class="notes"><ul>
+    <li>The animation restarts each time you open this slide. Let it run once (about 18 seconds) while you talk.</li>
+    <li><b>Left loop, discover:</b> the first prototype starts the conversation. Meetings, feedback, adjust. Version 1, 2, 3. It loops until everyone agrees.</li>
+    <li><b>The gate:</b> it only opens when people agree. That's the moment “Is this worth pursuing?” gets a yes.</li>
+    <li><b>Right loop, deliver:</b> AI agents spec, build and test. People approve. It ships, release after release.</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 9 · YOUR TURN ============ -->
+<section class="slide" data-title="Your turn" aria-label="10 of 11: Your turn">
+  <div class="kicker">Your turn</div>
+  <h2>Bring one idea to your <span class="g3">next conversation</span>.</h2>
+  <div class="turn">
+    <article class="card"><span class="num">01</span><h3>Install the plugin</h3>
+      <code><span class="d">$</span> copilot plugin marketplace add devopsabcs-engineering/ai-team-sdlc<br><span class="d">$</span> copilot plugin install ai-team-sdlc@ai-team-sdlc</code></article>
+    <article class="card"><span class="num">02</span><h3>Run one prompt</h3>
+      <code>Use the ait-idea skill to find 1 business use case for &lt;Company&gt;, then the ait-product-showcase skill to build it.</code></article>
+    <article class="card"><span class="num">03</span><h3>Show, then ship</h3>
+      <p>Open the showcase with your stakeholders. If it's worth pursuing, hand the yes to AI-SDLC: agents build it, people sign off before it ships.</p></article>
+  </div>
+  <div class="works"><span class="wl">Works with</span>
+    <span class="wc">GitHub Copilot app</span><span class="wc">GitHub Copilot CLI</span><span class="wc">VS Code</span><span class="wc plus">+ your AI tool</span>
+  </div>
+  <div class="repo">
+    <a class="repo-id" href="https://github.com/devopsabcs-engineering/ai-team-sdlc" target="_blank" rel="noopener"><svg class="ghm" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span><b>devopsabcs-engineering/ai-team-sdlc</b><em>One repo: the plugin + both guides</em></span></a>
+    <a class="ri g" href="https://github.com/devopsabcs-engineering/ai-team-sdlc" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z"/><path d="M3.5 7.25L12 12l8.5-4.75M12 12v9.5"/></svg><span><b>AI-SDLC plugin</b><em>11 agents · 21 skills</em></span></a>
+    <a class="ri p" href="https://devopsabcs-engineering.github.io/ai-team-sdlc/accelerator/index.html" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h13v-4"/><path d="M8 7h7M8 10.5h5"/></svg><span><b>Art of the Possible</b><em>Accelerator guide</em></span></a>
+    <a class="ri b" href="https://devopsabcs-engineering.github.io/ai-team-sdlc/demo/ai-sdlc-lifecycle.html" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20.5 3.5v4h-4"/><path d="M9 12l2 2 4-4"/></svg><span><b>AI-SDLC lifecycle</b><em>Interactive guide</em></span></a>
+  </div>
+  <aside class="notes"><ul>
+    <li>Everything is in one public repo: the plugin and both guides.</li>
+    <li>The Art of the Possible guide covers discovery and showcases. The lifecycle guide walks through delivery.</li>
+  </ul></aside>
+</section>
+
+<!-- ============ 10 · Q&A · THANK YOU ============ -->
+<section class="slide thanks" data-title="Q&amp;A · Thank you" aria-label="11 of 11: Q&amp;A and thank you">
+  <div class="ty-grid">
+    <div>
+      <div class="kicker">Q&amp;A</div>
+      <h2 class="ty">Thank you!</h2>
+      <p class="ty-q">Questions? Ideas? <b>Let's talk.</b></p>
+      <div class="ty-line"><span class="y">Imagine if</span><i>→</i><span class="p">Click here</span><i>→</i><span class="gr">Ship it</span></div>
+      <a class="me" href="https://www.linkedin.com/in/emmanuelknafo/" target="_blank" rel="noopener" aria-label="Emmanuel Knafo, Sr Cloud Solution Architect at Microsoft: connect on LinkedIn"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="4.5" fill="#0a66c2"/><circle cx="7" cy="6.9" r="1.65" fill="#fff"/><rect x="5.6" y="9.5" width="2.8" height="8.8" rx=".3" fill="#fff"/><path fill="#fff" d="M10.4 9.5h2.7v1.3c.5-.9 1.6-1.6 3.1-1.6 2.6 0 3.6 1.7 3.6 4.4v4.7h-2.8v-4.2c0-1.3-.3-2.3-1.6-2.3-1.4 0-2.3.9-2.3 2.5v4H10.4z"/></svg><span class="who"><b>Emmanuel Knafo</b><em>Sr Cloud Solution Architect · Microsoft</em></span><span class="cta">Connect on LinkedIn<i>linkedin.com/in/emmanuelknafo</i></span></a>
+      <p class="labs"><a href="https://devopsabcs-engineering.github.io/ai-sdlc-labs/" target="_blank" rel="noopener">Bilingual AI-SDLC labs</a> · English / French · Created by Emmanuel Knafo</p>
+    </div>
+    <a class="qr-card" href="https://github.com/devopsabcs-engineering/ai-team-sdlc" target="_blank" rel="noopener">
+      <div class="qr"><svg viewBox="0 0 320 320" role="img" aria-label="QR code for github.com/devopsabcs-engineering/ai-team-sdlc"><image width="320" height="320" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAFAAQMAAAD3XjfpAAAABlBMVEX///8AAABVwtN+AAAACXBIWXMAAA7EAAAOxAGVKw4bAAACRElEQVRoge2aPXKDUAyE5aFwyRE4CkeDo72jcARKCoYXrSQy/EPSsiqInflMsZa0esIiDAaDwTiNbDHKd8C70t+mOknjL18OTrgUY5GHb+7xuuqqJFK3TWv3IfgQ/KjchQqe8yBlX3b6v1qFVlAlJ/hHEIIjdTVzFa1TTfBfoGgHUM1zX0ULEIIG4qI6QkZ0R1URdS1y1gAIHoLhMwC/Peoa/dHy8diQCB6Di1CjKdVqkLoKHhEET0GXG1cIrg1AFRdYjTbIZf2/FPx4g4QJC9yjE4AYC1u7C8FnoJLaH01vHwstIZP+aVY2Q/AahOCjGs3vWFjliLbZ3JDgBQjWMnceCzuJvG12JvNCME/y0aHQbFjF68M9cBpuUdgEH4I5GuQg81ioJpPqbL1xZUgEr0DjQvDFOIPCXtU1wRvQGoDOhIu5JxrARvBXghnnOPNhsfZYwYR9nMmbuiZ4BVpVj94cxZeA0R6P5nCCJ6CtFULxeQmopC0VNnVN8BycbLzGct/X+94A0BylWZHvBFW/qRgxNS+WgOm4rgmeg3Dh8JnfcQYJCRvO62+G4A04RubODVKp1ODz67omeAcWi7kn+zI1sPxyMKIYFs98E3aA+/UMwQvQ0s529hhncPrQ40eq/VHldu4heArGMyT3a39QWeGjO8EJXoPzI99YS/tq/2Cr8HJwwI8LMDVXVtfZT8MHOhK8AZGO4TP2C40lRvAOxMUS15ZXXtcJT86bluBzcPYZJK5vuUTiuLdfPxA8BRkMBoOxix9gsYoSILv25wAAAABJRU5ErkJggg=="/></svg></div>
+      <div class="qr-meta"><svg class="ghm" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><b>devopsabcs-engineering/ai-team-sdlc</b></div>
+      <span>Scan for the plugin and both guides</span>
+    </a>
+  </div>
+  <p class="edition">Presentation adapted by Emmanuel Knafo for <a href="https://github.com/devopsabcs-engineering/ai-team-sdlc" target="_blank" rel="noopener">devopsabcs-engineering</a>. Original code and presentation: Calin Lupas. <a href="https://github.com/devopsabcs-engineering/ai-team-sdlc/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0</a> · <a href="https://github.com/devopsabcs-engineering/ai-team-sdlc/blob/main/NOTICE" target="_blank" rel="noopener">Credits</a>.</p>
+  <aside class="notes"><ul>
+    <li>Leave this slide up during Q&amp;A. The QR code opens the repository; the card under your name opens your LinkedIn profile.</li>
+    <li>Close on the three moments: imagine if, click here, ship it.</li>
+  </ul></aside>
+</section>
+<nav class="chrome" aria-label="Slide controls">
+  <div class="brand"><b>From “Imagine If” to “Ship It”</b> · GitHub Copilot + AI-SDLC</div>
+  <div class="prog"><i id="prog"></i></div>
+  <span class="tchip" id="tchip">00:00</span>
+  <span class="counter" id="counter">1 / 11</span>
+  <div class="nav"><button type="button" id="prev" aria-label="Previous slide">‹</button><button type="button" id="next" aria-label="Next slide">›</button></div>
+</nav>
+</main>
+<section class="notes-panel" id="notesPanel" aria-live="polite"><h4 id="notesTitle">Notes</h4><div id="notesBody"></div></section>
+<div class="toast" id="toast"><kbd>←</kbd> <kbd>→</kbd> navigate · <kbd>T</kbd> build clock · <kbd>N</kbd> notes window · <kbd>F</kbd> full screen</div>
+<script>
+(function(){
+  'use strict';
+  var stage=document.getElementById('stage');
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var n=slides.length, idx=0, K='ifsi-';
+  function store(k,v){try{if(v===null)localStorage.removeItem(K+k);else localStorage.setItem(K+k,v);}catch(e){}}
+  function load(k){try{return localStorage.getItem(K+k);}catch(e){return null;}}
+  function fit(){stage.style.setProperty('--s',Math.min(innerWidth/1600,innerHeight/900));}
+  addEventListener('resize',fit);fit();
+
+  var prog=document.getElementById('prog'),counter=document.getElementById('counter'),nt=document.getElementById('notesTitle'),nb=document.getElementById('notesBody');
+  function go(i){
+    idx=Math.max(0,Math.min(n-1,i));
+    slides.forEach(function(s,j){s.classList.toggle('active',j===idx);s.setAttribute('aria-hidden',j===idx?'false':'true');});
+    document.body.classList.toggle('on-poster',slides[idx].classList.contains('poster'));
+    prog.style.width=((idx+1)/n*100)+'%';
+    counter.textContent=(idx+1)+' / '+n;
+    nt.textContent='Slide '+(idx+1)+' · '+(slides[idx].getAttribute('data-title')||'');
+    var a=slides[idx].querySelector('.notes');nb.innerHTML=a?a.innerHTML:'';
+    syncNotes();
+    store('slide',String(idx));
+    if(location.hash!=='#'+(idx+1))history.replaceState(null,'','#'+(idx+1));
+  }
+  // Speaker notes open in a separate window, so they stay off the shared screen
+  var nw=null,talk0=0;
+  function openNotes(){
+    if(nw&&!nw.closed){nw.focus();return;}
+    nw=window.open('','ifsiNotes','width=980,height=680');
+    // popup blocked: fall back to the in-page panel
+    if(!nw){document.body.classList.toggle('show-notes');return;}
+    var d=nw.document;
+    d.open();d.write('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Speaker notes · From “Imagine If” to “Ship It”</title><style>'+
+      'body{margin:0;padding:26px 34px;background:#0a0d12;color:#f0f6fc;font-family:"Mona Sans","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}'+
+      '#h{display:flex;justify-content:space-between;align-items:center;gap:16px;font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#d2a8ff}'+
+      '#clk{display:flex;gap:18px;align-items:center}#clk span{color:#8b949e}#clk b{font-size:22px;letter-spacing:0;color:#f0f6fc;font-variant-numeric:tabular-nums}'+
+      '#talk{cursor:pointer}#bc.warm b{color:#f2cc60}#bc.over b{color:#ff7b72}#bc.off{opacity:.45}'+
+      '#t{font-size:32px;font-weight:800;letter-spacing:-.02em;margin-top:14px}'+
+      '#n{font-size:23px;line-height:1.55;margin-top:16px;color:#e6edf3}#n ul{padding-left:24px}#n li{margin-bottom:10px}#n b{color:#f2cc60}'+
+      '#nx{margin-top:22px;padding-top:14px;border-top:1px solid #30363d;color:#8b949e;font-size:17px}'+
+      '#ctl{margin-top:20px;display:flex;gap:10px}button{font:inherit;font-size:16px;font-weight:700;color:#f0f6fc;background:#161b22;border:1px solid #30363d;border-radius:10px;padding:10px 18px;cursor:pointer}button:hover{border-color:#8b949e}button.pri{background:#238636;border-color:#2ea043}'+
+      '</style></head><body><div id="h"><span id="pos"></span><span id="clk"><span id="talk" title="Click to reset">Talk <b id="tk">0:00</b></span><span id="bc" class="off">Build <b id="bcd">00:00</b></span></span></div>'+
+      '<div id="t"></div><div id="n"></div><div id="nx"></div>'+
+      '<div id="ctl"><button id="pv">‹ Prev</button><button id="nb" class="pri">Next ›</button><button id="bt">Build clock (T)</button></div></body></html>');
+    d.close();
+    talk0=Date.now();
+    d.getElementById('pv').onclick=function(){go(idx-1);};
+    d.getElementById('nb').onclick=function(){go(idx+1);};
+    d.getElementById('bt').onclick=function(){toggleTimer();};
+    d.getElementById('talk').onclick=function(){talk0=Date.now();notesClock();};
+    nw.addEventListener('keydown',function(e){var k=e.key;
+      if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();go(idx+1);}
+      else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(idx-1);}
+      else if(k==='Home'){go(0);}else if(k==='End'){go(n-1);}
+      else if(k==='t'||k==='T'){toggleTimer();}});
+    syncNotes();
+  }
+  function stitle(s){return s?(s.getAttribute('data-title')||''):'';}
+  function syncNotes(){
+    if(!nw||nw.closed)return;
+    var d=nw.document,s=slides[idx],nx=slides[idx+1],a=s.querySelector('.notes');
+    d.getElementById('pos').textContent='Slide '+(idx+1)+' / '+n;
+    d.getElementById('t').textContent=stitle(s);
+    d.getElementById('n').innerHTML=a?a.innerHTML:'<p>No notes for this slide.</p>';
+    d.getElementById('nx').textContent=nx?'Next: '+stitle(nx):'End of deck';
+    notesClock();
+  }
+  function notesClock(){
+    if(!nw||nw.closed)return;
+    var d=nw.document,s=Math.floor((Date.now()-talk0)/1000),bc=d.getElementById('bc');
+    d.getElementById('tk').textContent=Math.floor(s/60)+':'+('0'+s%60).slice(-2);
+    d.getElementById('bcd').textContent=digits.textContent;
+    bc.className=!t0?'off':(document.body.classList.contains('t-over')?'over':(document.body.classList.contains('t-warm')?'warm':''));
+  }
+  document.getElementById('prev').addEventListener('click',function(){go(idx-1);});
+  document.getElementById('next').addEventListener('click',function(){go(idx+1);});
+  document.addEventListener('keydown',function(e){
+    var t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;if(t==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+    var k=e.key;
+    if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();go(idx+1);}
+    else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(idx-1);}
+    else if(k==='Home'){go(0);} else if(k==='End'){go(n-1);}
+    else if(k==='n'||k==='N'||k==='p'||k==='P'){openNotes();}
+    else if(k==='t'||k==='T'){toggleTimer();}
+    else if(k==='f'||k==='F'){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();}
+  });
+  var sx=null;
+  addEventListener('touchstart',function(e){sx=e.touches[0].clientX;},{passive:true});
+  addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)go(idx+(dx<0?1:-1));sx=null;});
+  // keep arrow keys working when a poster iframe has focus
+  slides.forEach(function(s){var f=s.querySelector('iframe');if(!f)return;f.addEventListener('load',function(){try{f.contentWindow.document.addEventListener('keydown',function(e){document.dispatchEvent(new KeyboardEvent('keydown',{key:e.key}));});}catch(err){}});});
+
+  // prompt
+  var fc=document.getElementById('fCompany'),fs=document.getElementById('fSite'),pr=document.getElementById('prompt');
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function slug(s){s=String(s);if(s.normalize)s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'company';}
+  function segs(){
+    var c=fc.value.trim()||'<Company>',w=fs.value.trim(),s=[];
+    s.push(['Run on autopilot: use the '],['ait-idea','sk'],[' skill to find '],['1','b'],[' business use case for '],[c,'hl']);
+    if(w)s.push([' from '],[w,'hl'],['.']);
+    else s.push([', a fictional company. No website: invent the brand and use fictional data only.']);
+    s.push([' Once ideation is READY, use the '],['ait-product-showcase','sk'],[' skill to build an executive showcase from that use case in '],['showcase/'+slug(c)+'/','hl'],['. Use its brief as the product requirements, and its one-pager and research as narrative, brand and evidence context, not a UI to reproduce. '],['Target: finish in 20 minutes.','tg']);
+    return s;
+  }
+  function text(){return segs().map(function(x){return x[0];}).join('');}
+  function render(){
+    pr.innerHTML=segs().map(function(x){var v=esc(x[0]);return !x[1]?v:(x[1]==='b'?'<b>'+v+'</b>':'<span class="'+x[1]+'">'+v+'</span>');}).join('');
+    store('company',fc.value);store('site',fs.value);
+  }
+  var sc=load('company'),ss=load('site');if(sc!==null)fc.value=sc;if(ss!==null)fs.value=ss;store('idea',null);
+  fc.addEventListener('input',render);fs.addEventListener('input',render);render();
+  var cb=document.getElementById('copyBtn');
+  cb.addEventListener('click',function(){var t=text();function done(){cb.textContent='Copied ✓';cb.classList.add('ok');setTimeout(function(){cb.textContent='Copy prompt';cb.classList.remove('ok');},1800);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fallback);}else fallback();
+    function fallback(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);done();}});
+
+  // build clock
+  var TARGET=20*60, t0=null, t1=null, digits=document.getElementById('digits'), tchip=document.getElementById('tchip'), tbar=document.getElementById('tbar'), sb=document.getElementById('startBtn'), built=document.getElementById('builtIn');
+  function fmt(s){s=Math.max(0,Math.floor(s));return (s<600?'0':'')+Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
+  function tick(){
+    var s=t0?((t1||Date.now())-t0)/1000:0, f=fmt(s);
+    digits.textContent=f;tchip.textContent=f;tbar.style.width=Math.min(100,s/TARGET*100)+'%';
+    document.body.classList.toggle('timer-on',!!t0);
+    document.body.classList.toggle('t-warm',!!t0&&s>=TARGET-180&&s<TARGET);
+    document.body.classList.toggle('t-over',!!t0&&s>=TARGET);
+    built.textContent=t0?f:'~20 min';
+    sb.textContent=!t0?'Start':(t1?'Stopped':'Stop');
+    notesClock();
+  }
+  // Start, then Stop to freeze the real build time shown on the reveal slide
+  function toggleTimer(){if(!t0){t0=Date.now();t1=null;store('t0',String(t0));store('t1',null);}else if(!t1){t1=Date.now();store('t1',String(t1));}tick();}
+  sb.addEventListener('click',toggleTimer);
+  document.getElementById('resetBtn').addEventListener('click',function(){t0=null;t1=null;store('t0',null);store('t1',null);tick();});
+  var st=load('t0');if(st&&!isNaN(+st)&&Date.now()-+st<3*3600*1000){t0=+st;var se=load('t1');if(se&&!isNaN(+se)&&+se>=t0)t1=+se;}
+  setInterval(tick,1000);tick();
+
+  // reveal
+  [].forEach.call(document.querySelectorAll('.check'),function(c){
+    function flip(){c.setAttribute('aria-checked',c.getAttribute('aria-checked')==='true'?'false':'true');}
+    c.addEventListener('click',flip);c.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();flip();}});
+  });
+  var vc=document.querySelector('.verdict-card'),vb=document.getElementById('vbig');
+  [].forEach.call(document.querySelectorAll('.verdict'),function(b){b.addEventListener('click',function(){
+    [].forEach.call(document.querySelectorAll('.verdict'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+    var v=b.getAttribute('data-v');vb.textContent=v;vc.classList.toggle('partial',v==='PARTIAL');vc.classList.toggle('blocked',v==='BLOCKED');});});
+
+  // recap: two loops
+  (function(){
+    var svg=document.getElementById('loops');if(!svg)return;
+    var slide=svg.closest('.slide'),dot=document.getElementById('lpDot'),trail=[].slice.call(svg.querySelectorAll('.lp-tr'));
+    var ver=document.getElementById('lpVer'),rel=document.getElementById('lpRel'),gq=document.getElementById('lpGq'),gl=document.getElementById('lpGl'),ny=document.getElementById('lpNy'),ping=document.getElementById('lpPing');
+    var st={};[].forEach.call(svg.querySelectorAll('.st'),function(g){st[g.getAttribute('data-k')]=g;});
+    var LX=500,RX=1030,CY=235,RR=170,DEG=Math.PI/180,GOLD='#f2cc60',PURP='#d2a8ff',GRN='#56d364';
+    var segs=[
+      {d:0.9,line:[198,330],c:GOLD},
+      {d:7.8,cx:LX,a0:180,a1:1080,c:PURP},
+      {d:1.1,line:[670,860],c:GRN},
+      {d:5.6,cx:RX,a0:180,a1:840,c:GRN},
+      {d:2.4,hold:true,c:GRN}
+    ];
+    var T=0;segs.forEach(function(s){s.t0=T;T+=s.d;});var TOTAL=T;
+    function seg(t){for(var i=0;i<segs.length;i++){if(t<segs[i].t0+segs[i].d)return segs[i];}return segs[segs.length-1];}
+    function pos(t){
+      t=Math.max(0,Math.min(TOTAL,t));var s=seg(t),u=Math.min(1,(t-s.t0)/s.d);
+      if(s.hold)s=segs[3],u=1;
+      if(s.line)return[s.line[0]+(s.line[1]-s.line[0])*u,CY,s.c];
+      var a=(s.a0+(s.a1-s.a0)*u)*DEG;return[s.cx+RR*Math.cos(a),CY+RR*Math.sin(a),s.c];
+    }
+    var ev=[],L=segs[1],Rg=segs[3];
+    function at(s,a){return s.t0+(a-s.a0)/(s.a1-s.a0)*s.d;}
+    function add(t,fn){ev.push({t:t,fn:fn});}
+    var timers=[];
+    function later(fn,ms){timers.push(setTimeout(fn,ms));}
+    function hit(k){var g=st[k];if(!g)return;g.classList.add('hit');later(function(){g.classList.remove('hit');},650);}
+    function pop(el){var c=el.parentNode;c.classList.remove('pop');void c.getBoundingClientRect();c.classList.add('pop');}
+    function setVer(n){ver.textContent='Prototype v'+n;pop(ver);}
+    function notYet(){hit('gate');ny.classList.add('show');later(function(){ny.classList.remove('show');},1100);}
+    function agree(){svg.classList.add('agreed');gq.textContent='✓';gl.textContent='Everyone agrees';hit('gate');}
+    function ship(n){rel.textContent='Release '+n+' shipped';pop(rel);ping.classList.remove('go');void ping.getBoundingClientRect();ping.classList.add('go');}
+    add(0.02,function(){hit('im');});
+    [[180,'p'],[252,'c'],[324,'m'],[396,'f'],[468,'a']].forEach(function(x){
+      for(var a=x[0];a<=1080;a+=360)(function(a){add(at(L,a),function(){hit(x[1]);if(x[1]==='p')setVer(1+Math.round((a-180)/360));});})(a);
+    });
+    add(at(L,360),notYet);add(at(L,720),notYet);add(L.t0+L.d,agree);
+    [[240,'s'],[300,'b'],[360,'t'],[420,'ap'],[480,'sh']].forEach(function(x){
+      for(var a=x[0];a<=840;a+=360)(function(a){add(at(Rg,a),function(){hit(x[1]);if(x[1]==='sh')ship(1+Math.round((a-480)/360));});})(a);
+    });
+    ev.sort(function(a,b){return a.t-b.t;});
+    function reset(){
+      timers.forEach(clearTimeout);timers=[];
+      svg.classList.remove('agreed');gq.textContent='?';gl.textContent='Everyone agrees?';ny.classList.remove('show');
+      ver.textContent='Prototype v1';rel.textContent='Waiting for a yes';ping.classList.remove('go');
+      Object.keys(st).forEach(function(k){st[k].classList.remove('hit');});
+    }
+    function draw(t){
+      var p=pos(t),o=t<0.35?t/0.35:(t>TOTAL-0.7?Math.max(0,(TOTAL-t)/0.7):1);
+      dot.setAttribute('cx',p[0].toFixed(1));dot.setAttribute('cy',p[1].toFixed(1));dot.style.opacity=o;
+      trail.forEach(function(c,i){var q=pos(t-(i+1)*0.055);c.setAttribute('cx',q[0].toFixed(1));c.setAttribute('cy',q[1].toFixed(1));c.style.fill=q[2];c.style.opacity=(0.55-i*0.07)*o;});
+    }
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){
+      agree();ver.textContent='Prototype v3';rel.textContent='Release 2 shipped';dot.style.display='none';trail.forEach(function(c){c.style.display='none';});return;
+    }
+    var start=0,last=-1,was=false;
+    function frame(now){
+      var on=slide.classList.contains('active');
+      if(on&&!was){reset();start=now;last=-1;}
+      was=on;
+      if(on){
+        var t=(now-start)/1000;
+        if(t>=TOTAL){reset();start=now;t=0;last=-1;}
+        for(var i=0;i<ev.length;i++){if(ev[i].t>last&&ev[i].t<=t)ev[i].fn();}
+        last=t;draw(t);
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+
+  var toast=document.getElementById('toast');setTimeout(function(){toast.classList.add('hide');},4500);
+  var h=parseInt((location.hash||'').slice(1),10);
+  go(!isNaN(h)?h-1:(+(load('slide')||0)||0));
+})();
+</script>
+</body>
+</html>
