@@ -262,13 +262,25 @@ Take ./specs/checkout.md through the full SDLC and stop for sign-off before depl
 Prototype the onboarding screen, then review it for accessibility issues.
 ```
 
-## Executive presentation
+## Shareable resources
 
-`docs/demo/ai-sdlc-lifecycle.html` is a self-contained, animated executive walkthrough of the
-agentic lifecycle. It is published to **GitHub Pages** and linked at the top of this README:
+Resources for presentations and hands-on learning on the organization's **GitHub Pages** site:
 
-- Live: <https://devopsabcs-engineering.github.io/ai-team-sdlc/demo/ai-sdlc-lifecycle.html>
+- [AI-SDLC: The Agentic Software Delivery System](https://devopsabcs-engineering.github.io/ai-team-sdlc/demo/ai-sdlc-lifecycle.html)
+- [The Art of the Possible | GitHub Copilot Accelerator](https://devopsabcs-engineering.github.io/ai-team-sdlc/accelerator/index.html)
+- [From "Imagine If" to "Ship It" | GitHub Copilot + AI-SDLC](https://devopsabcs-engineering.github.io/ai-team-sdlc/slides/imagine-if-to-ship-it.html#1)
+- [Bilingual AI-SDLC labs | English and French](https://devopsabcs-engineering.github.io/ai-sdlc-labs/), created by Emmanuel Knafo
 - Static poster: [`docs/demo/ai-sdlc-lifecycle-poster.png`](docs/demo/ai-sdlc-lifecycle-poster.png)
+
+The [slide deck](docs/slides/imagine-if-to-ship-it.html) is self-contained and also opens
+locally without a server. Emmanuel Knafo, Sr Cloud Solution Architect at Microsoft, presents
+this adaptation. Original code and presentation credit remains with Calin Lupas; the bilingual
+labs are Emmanuel Knafo's creation. Repository links, installation commands, and the QR code
+are adapted for this organization.
+
+Use GitHub Copilot (GHCP) with supported models or BYOK where your client and organization
+policy allow it. Individual portable skills can also be used in Cowork; this does not imply
+support for Copilot plugin installation or the full delivery toolchain there.
 
 > The workflow (`.github/workflows/deploy-pages.yml`) auto-enables GitHub Pages (`enablement: true`)
 > and publishes `docs/` on every push to `main`. If your org blocks automatic enablement, set
@@ -304,6 +316,7 @@ are never moved. Full rules: [`ait-artifact-layout`](plugins/ai-team-sdlc/skills
 | `docs/demo/ai-sdlc-lifecycle.html` | Self-contained animated executive demo |
 | `docs/demo/ai-sdlc-lifecycle-poster.png` | High-resolution poster export of the demo |
 | `docs/accelerator/` | Art of the Possible walkthrough and offline HTML guide |
+| `docs/slides/imagine-if-to-ship-it.html` | Demo-first talk deck with organization links and repository QR code |
 | `tests/` | Static, recipe, browser, agent-probe, and end-to-end checks |
 
 See `docs/ai-sdlc-design.md` for the full design and diagrams, and `docs/ai-sdlc-usage.md`
@@ -312,6 +325,7 @@ for command usage.
 ## Authors and credits
 
 - Maintained and adapted for `devopsabcs-engineering`
+- Presentation adaptation and bilingual AI-SDLC labs: [Emmanuel Knafo](https://www.linkedin.com/in/emmanuelknafo/), Sr Cloud Solution Architect at Microsoft
 - Original upstream author: Calin Lupas, Sr Cloud Solution Architect, with AI assistance
 - **Vendored skills:** `frontend-design`, `theme-factory` and `web-artifacts-builder` are vendored,
   and `ait-prototype-testing` is adapted, from Anthropic's agent-skills under the Apache License
